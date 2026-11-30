@@ -1,0 +1,67 @@
+{
+  "paquetes": {
+    "tesseract.js": {
+      "version": "5.1.1",
+      "uso": "Lector de justificantes en el móvil (lectura B)",
+      "carpeta": "vendor/tesseract/5.1.1/",
+      "licencia": "Apache-2.0",
+      "integridadNpm": "sha512-lzVl/Ar3P3zhpUT31NjqeCo1f+D5+YfpZ5J62eo2S14QNVOmHBTtbchHm/YAbOOOzCegFnKf4B3Qih9LuldcYQ==",
+      "archivos": {
+        "tesseract.min.js": "a8e29918d098b2b06e1012bdaeffb4aec0445c5d5654709023e0bd1f442a80e8",
+        "worker.min.js": "aca1229639fc9907d86f96e825955a2b7c5716d17f3bc3acd71f9c7ab66181fc",
+        "LICENSE.md": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+      }
+    },
+    "tesseract.js-core": {
+      "version": "5.1.1",
+      "uso": "Motor del lector (WebAssembly)",
+      "carpeta": "vendor/tesseract-core/5.1.1/",
+      "licencia": "Apache-2.0",
+      "integridadNpm": "sha512-KX3bYSU5iGcO1XJa+QGPbi+Zjo2qq6eBhNjSGR5E5q0JtzkoipJKOUQD7ph8kFyteCEfEQ0maWLu8MCXtvX5uQ==",
+      "archivos": {
+        "tesseract-core.wasm.js": "2b8c8c92b8788807061fb4bb16c5acdf000c149e100255f879f78d2c58ca9969",
+        "tesseract-core-simd.wasm.js": "63f232c4f7a97b04e52eb940202700b2c6239783a75d0ff0553274fac530cd5c",
+        "tesseract-core-lstm.wasm.js": "8f04aa0cc81e7bde33f80e92fa01a7a665f0b4884d098acf5de9c7104a11dfaa",
+        "tesseract-core-simd-lstm.wasm.js": "ce20eda9533cbed1e6c2b4276fbae1e0adc61b6754b5513084be601787b457cf",
+        "LICENSE": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+      }
+    },
+    "@tesseract.js-data/spa": {
+      "version": "1.0.0",
+      "uso": "Datos del idioma español para el lector",
+      "carpeta": "vendor/tessdata-spa/1.0.0/",
+      "licencia": "MIT",
+      "integridadNpm": "sha512-9Ln+QKq/TNu4Hy4aOp5b4nXo9U0C6IqJMzNDpAJZe/fNtz6jXG9G/hQgR/Irxj+RGf0M7Xy1MNx1yl4wQUIfeg==",
+      "archivos": {
+        "4.0.0_best_int/spa.traineddata.gz": "40be52f97b5d4eb7460073dc1f94cd546b27150333c0bf854ed7e7132db6bceb"
+      }
+    },
+    "@fontsource/source-sans-3": {
+      "version": "5.3.1",
+      "uso": "Tipografía Source Sans 3 (licencia OFL)",
+      "carpeta": "vendor/source-sans-3/5.3.1/",
+      "licencia": "OFL-1.1",
+      "integridadNpm": "sha512-O3YxvbotUOgYI2Zx0bBcEMNjnwitRf9P2+9pd54sMoux1NHrdXnMwZusw2P78lFhEzOPN4glOEQmX0ASaS68uA==",
+      "archivos": {
+        "source-sans-3-latin-300-normal.woff2": "ee4e72268ac875f7e8512fb8bca4e8b6e06aa3ab4a95a980f089283bbaea0d6b",
+        "source-sans-3-latin-300-italic.woff2": "1c5f03e6de65205bd5692d2451aa3cdb65546ffd099dc133b8c4150f50803345",
+        "source-sans-3-latin-400-normal.woff2": "0f73f35e08cde0a2f10c109c6e01d71459d97e4099ecd9a50f1b6c0209e4de2b",
+        "source-sans-3-latin-400-italic.woff2": "3c230c03425a2866e4b57954f3173fc149dba2634e9ee32c681b41d96c7f06fe",
+        "source-sans-3-latin-600-normal.woff2": "14527d193b0e30bc32ef931549a246cdfd286573bb12869b7e052b8101a39d38",
+        "source-sans-3-latin-600-italic.woff2": "0bc8ce4e6871854cded2a0294bf539b1c2ad6e2d68d5a0897b083955e0e51cc1",
+        "source-sans-3-latin-700-normal.woff2": "ae35266f2ab0d5314ff9a04127931eb26c793e4f1269bb240046d4d2db4b7bb1",
+        "source-sans-3-latin-700-italic.woff2": "278bb60943203eddcd659e417535935c7a87b45bad124aa7e17b58360a03d533",
+        "source-sans-3-latin-ext-300-normal.woff2": "0eee682fcfce3af61c95b5d7fc2b1009fd72ba1d60d66b0bf42a5845ddbe10ac",
+        "source-sans-3-latin-ext-300-italic.woff2": "220a63807980e2ab3b2e241fbe0d2b8305f30ced2fe685aa7259cb304e9c4e4f",
+        "source-sans-3-latin-ext-400-normal.woff2": "f5706bb057951632456ecbc496dfd01f0e1598718cb31c464c74a6b1fe79c837",
+        "source-sans-3-latin-ext-400-italic.woff2": "97f4d6bf2b17b55107975f652bfe47e4443c261cae6a022482611a6c5c8cf7af",
+        "source-sans-3-latin-ext-600-normal.woff2": "5727d1da676bb59d22a985ccb0506219e25e847738214fec4eb00c17bed81ffc",
+        "source-sans-3-latin-ext-600-italic.woff2": "b8a360de6fa5b360159e729c31b8383a35c05f08ad7a99960445ac2f5950a460",
+        "source-sans-3-latin-ext-700-normal.woff2": "6a9fd74275186fc7c5019796401ac280d2cdd19afc6cbb1ae9af481cbda9d25c",
+        "source-sans-3-latin-ext-700-italic.woff2": "ac0e3d0bc0746cd13f43f58ba71ce738cf49620f1e6db45e5de30a91d93ceacb",
+        "LICENSE": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3"
+      }
+    }
+  },
+  "actualizado": "2026-11-30"
+}

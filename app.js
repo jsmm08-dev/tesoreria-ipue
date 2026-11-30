@@ -5,7 +5,10 @@
 'use strict';
 var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxzflk2Cvnf5MFPvW_IYkxIA2kRkysJNYShor3zZHI_mgYHN-vniMP22xgwEj9A98h8/exec';   // URL /exec de la aplicación web de Apps Script.
 var DEMO = /[?&]demo(=|&|$)/.test(location.search) || !ENDPOINT;
-var TESSERACT = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+// Lector de justificantes y sus datos: copias propias en vendor/ (ver vendor/LEEME.md). Esta línea la escribe
+// herramientas/actualizar-vendor.mjs al cambiar de versión.
+var VENDOR = { tesseract: '5.1.1', core: '5.1.1', datos: '1.0.0/4.0.0_best_int', sri: 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F' };
+function rutaVendor(p) { return new URL('vendor/' + p, location.href).href; }
 
 var $ = function (s) { return document.querySelector(s); };
 var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
@@ -585,7 +588,7 @@ var tesseractListo = null;
 function cargarTesseract() {
   if (window.Tesseract) return Promise.resolve();
   if (tesseractListo) return tesseractListo;
-  tesseractListo = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = TESSERACT; s.onload = res; s.onerror = function () { tesseractListo = null; rej(new Error('No se pudo cargar el lector.')); }; document.head.appendChild(s); });
+  tesseractListo = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = rutaVendor('tesseract/' + VENDOR.tesseract + '/tesseract.min.js'); if (VENDOR.sri) s.integrity = VENDOR.sri; s.onload = res; s.onerror = function () { tesseractListo = null; rej(new Error('No se pudo cargar el lector.')); }; document.head.appendChild(s); });
   return tesseractListo;
 }
 // Busca importe, fecha, hora y concepto en el texto leído del recibo.
@@ -630,7 +633,7 @@ VIEWS.justificante = function () {
 
   function leer(a) {
     d.leido = { imp: '', fecha: d.fecha, conc: '' }; d.leyendo = true; render();
-    var pB = CONF.lecturaB && a.blob && /^image\//.test(a.blob.type) ? cargarTesseract().then(function () { return window.Tesseract.recognize(a.blob, 'spa'); }).then(function (r) { return parsear(r.data && r.data.text); }).catch(function () { return null; }) : Promise.resolve(null);
+    var pB = CONF.lecturaB && a.blob && /^image\//.test(a.blob.type) ? cargarTesseract().then(function () { return window.Tesseract.recognize(a.blob, 'spa', { workerPath: rutaVendor('tesseract/' + VENDOR.tesseract + '/worker.min.js'), corePath: rutaVendor('tesseract-core/' + VENDOR.core + '/'), langPath: rutaVendor('tessdata-spa/' + VENDOR.datos), workerBlobURL: false }); }).then(function (r) { return parsear(r.data && r.data.text); }).catch(function () { return null; }) : Promise.resolve(null);
     var pA = CONF.lecturaA ? llamar('leerJustificante', { token: U.token, cod: cod(), envio: d.envio, archivo: a.id, metodo: d.m }).catch(function () { return null; }) : Promise.resolve(null);
     Promise.all([pA, pB]).then(function (x) {
       var A = x[0] && x[0].disponible ? x[0] : null, B = x[1];
