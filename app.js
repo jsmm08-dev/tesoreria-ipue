@@ -57,7 +57,11 @@ function llamar(accion, datos) {
 // Modo de prueba: una congregación inventada con año y medio de envíos de ejemplo; nada sale del navegador.
 var DEMO_DB = { avisos: [
   { id: 'm0', tipo: 'msg', prioridad: 'Importante', confirmar: true, titulo: 'Cierre de mes', texto: 'Recuerde declarar cada ingreso como tarde 24 horas después de hacerlo, y siempre dentro del mismo mes.', de: 'Recaudación General' },
-  { id: 'm1', tipo: 'msg', prioridad: 'Normal', titulo: 'Bienvenidos a Tesorería IPUE', texto: 'Esta es la versión de prueba: puede declarar ingresos y ver cómo funciona. Nada se envía de verdad.', de: 'Recaudación General' }] };
+  { id: 'm1', tipo: 'msg', prioridad: 'Normal', titulo: 'Bienvenidos a Tesorería IPUE', texto: 'Esta es la versión de prueba: puede declarar ingresos y ver cómo funciona. Nada se envía de verdad.', de: 'Recaudación General' },
+  { id: 'I999-2611-004-1', tipo: 'inc', envio: 'I999-2611-004', estado: 'Notificada', titulo: 'Incidencia en su envío I999-2611-004', nuevos: 1, hilo: [
+    { de: 'adm', nombre: 'Recaudación General', fecha: '2026-11-26T10:12', visto: true, texto: 'Bendiciones, hno.\n\nEl desglose suma 320,00 € y el justificante muestra 300,00 €. ¿Puede revisar el desglose?' },
+    { de: 'cong', nombre: 'Pastor de Prueba (Pastor)', fecha: '2026-11-26T18:40', visto: true, texto: 'Sí, anoté 20 € de Socios Misioneros que eran del mes que viene.' },
+    { de: 'adm', nombre: 'Recaudación General', fecha: '2026-11-27T09:05', visto: false, texto: 'Gracias. Lo corregimos desde aquí. ¿Nos confirma que los 20 € los ingresará en diciembre?' }] }] };
 var DEMO_HIST = null;
 function isoLocal(d) { var p = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
 function demoHistorial() {
@@ -103,6 +107,13 @@ function demo(accion, d) {
       if (accion === 'misEnvios') return res({ envios: demoHistorial() });
       if (accion === 'solicitarAcceso') { if (!d.telefono && !d.correo) return rej(new Error('Déjenos un teléfono o un correo para poder responderle.')); return res({ id: 'A261127-0' + (1 + Math.floor(Math.random() * 9)) }); }
       if (accion === 'leido') { DEMO_DB.avisos = DEMO_DB.avisos.filter(function (a) { return a.id !== d.id; }); return res({ ok: true }); }
+      if (accion === 'responderIncidencia') {
+        var ai = DEMO_DB.avisos.filter(function (a) { return a.id === d.id; })[0];
+        if (!ai) return rej(new Error('No se encontró la incidencia.'));
+        ai.hilo.forEach(function (m) { m.visto = true; }); ai.nuevos = 0; ai.estado = 'Respondida';
+        ai.hilo.push({ de: 'cong', nombre: 'Pastor de Prueba (Pastor)', fecha: isoLocal(new Date()), visto: false, texto: String(d.texto || '') });
+        return res({ ok: true, hilo: ai.hilo });
+      }
       if (accion === 'subirJustificante') return res({ id: 'demo' + Math.random().toString(36).slice(2) });
       if (accion === 'leerJustificante') return res({ disponible: false });
       if (accion === 'declarar') {
@@ -284,7 +295,8 @@ function hojaEnvio(e) {
     '<div class="rl tot"><span>Total declarado</span><span>' + eur(e.total) + '</span></div>' +
     (e.justificante ? '<div class="rl"><span class="nota">Importe del justificante</span><span class="nota">' + eur(e.justificante) + (dif ? ' (' + (dif > 0 ? '+' : '−') + eur(Math.abs(dif)) + ')' : ' ✓') + '</span></div>' : '') + '</div>' +
     '<div style="display:grid;gap:4px;margin-top:18px" class="nota">' + (e.datafono ? '<span>Datáfono: ' + esc(e.datafono) + '</span>' : '') + (e.banco ? '<span>Banco: ' + esc(e.banco) + '</span>' : '') + (e.recibido ? '<span>Declarado: ' + fechaTxt(e.recibido) + ' ' + esc(e.recibido.slice(11, 16)) + (e.usuario ? ' · ' + esc(e.usuario) : '') + '</span>' : '') + '</div>' +
-    (e.incidencia ? '<div class="aviso inc" style="margin-top:14px;box-shadow:none"><p class="et">Incidencia · ' + esc(e.incidencia.estado) + '</p><p style="margin:0">' + esc(e.incidencia.tipo) + (e.incidencia.respuesta ? '<br><span class="nota">Respuesta: ' + esc(e.incidencia.respuesta) + '</span>' : '') + '</p></div>' : '') +
+    (e.incidencia ? (e.incidencia.hilo && e.incidencia.hilo.length ? '<div style="margin-top:14px">' + chatHtml({ id: e.incidencia.id, envio: e.id, estado: e.incidencia.estado, titulo: 'Incidencia · ' + e.incidencia.tipo, hilo: e.incidencia.hilo }, false) + (/resuelta/i.test(e.incidencia.estado) ? '' : '<p class="nota" style="margin:8px 0 0">Para responder, vaya a Inicio.</p>') + '</div>' :
+      '<div class="aviso inc" style="margin-top:14px;box-shadow:none"><p class="et">Incidencia · ' + esc(e.incidencia.estado) + '</p><p style="margin:0">' + esc(e.incidencia.tipo) + (e.incidencia.respuesta ? '<br><span class="nota">Respuesta: ' + esc(e.incidencia.respuesta) + '</span>' : '') + '</p></div>') : '') +
     '<button class="btn full" style="margin-top:16px" data-cp>Copiar resumen</button></div>';
   document.body.appendChild(v);
   var cerrar = function () { v.remove(); document.removeEventListener('keydown', k); }, k = function (ev) { if (ev.key === 'Escape') cerrar(); };
@@ -312,6 +324,7 @@ VIEWS.inicio = function () {
     var enPlazo = este.length ? Math.round(100 * este.filter(function (e) { return !e.fuera; }).length / este.length) : null;
     var incs = E.filter(function (e) { return e.estado === 'Incidencia'; }).length;
     var avisoHtml = function (a) {
+      if (a.tipo === 'inc') return chatHtml(a, true);
       var cls = a.tipo === 'inc' ? 'inc' : (a.prioridad || 'Normal'), et = a.tipo === 'inc' ? 'Incidencia en un envío' : a.prioridad === 'Urgente' ? 'Urgente' : a.prioridad === 'Importante' ? 'Importante' : 'Mensaje de Recaudación';
       return '<div class="aviso ' + esc(cls) + '"><p class="et">' + et + '</p><h3>' + esc(a.titulo) + '</h3><p style="white-space:pre-line">' + esc(a.texto) + '</p>' +
         '<div class="row"><button class="btn sm ' + (a.confirmar || a.tipo === 'inc' ? 'pri' : '') + '" data-leer="' + esc(a.id) + '" data-t="' + a.tipo + '">' + (a.confirmar ? 'Confirmo que lo he leído' : 'Marcar como leído') + '</button><button class="btn sm" data-resp="' + esc(a.id) + '">Responder</button></div>' +
@@ -332,6 +345,7 @@ VIEWS.inicio = function () {
     $$('[data-leer]').forEach(function (b) { b.onclick = function () { b.disabled = true; leer(b.dataset.leer, b.dataset.t); }; });
     $$('[data-resp]').forEach(function (b) { b.onclick = function () { var c = document.querySelector('[data-caja="' + b.dataset.resp + '"]'); c.hidden = !c.hidden; c.querySelector('textarea').focus(); }; });
     $$('[data-envr]').forEach(function (b) { b.onclick = function () { var t = document.querySelector('[data-caja="' + b.dataset.envr + '"] textarea').value.trim(); if (!t) { toast('Escribe la respuesta'); return; } b.disabled = true; leer(b.dataset.envr, b.dataset.t, t); }; });
+    conectarChats(r.avisos);
     var o = $('#otra'); if (o) o.onclick = function () { U.c = null; HIST = null; guardar('u', U); S = { v: 'elegir' }; render(); };
     var ir = function (per) { return function () { S = { v: 'envios', f: { per: per, q: '', met: '', est: '', lim: 40 } }; render(); }; };
     ['#todos', '#todos2'].forEach(function (s) { var b = $(s); if (b) b.onclick = ir('anio'); });
@@ -339,6 +353,43 @@ VIEWS.inicio = function () {
     $('#nuevo').onclick = function () { S = { v: 'metodo', d: { envio: idTemp(), lin: {}, otros: [], otrosD: [], biz: [{ n: '', dni: '', imp: '' }], fecha: ahoraLocal(0), banco: 'BBVA', archivos: [] } }; render(); };
   }).catch(function (e) { $('#app').innerHTML = '<p class="card err">' + esc(e.message) + '</p><button class="btn" id="re">Reintentar</button>'; $('#re').onclick = render; });
 };
+
+// ── Incidencias: conversación con Recaudación ──────────────────────
+// La congregación escribe las veces que haga falta; solo Recaudación da la incidencia por resuelta.
+function horaChat(iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); if (!m) return ''; var h = new Date(); var hoy = h.getFullYear() + '-' + ('0' + (h.getMonth() + 1)).slice(-2) + '-' + ('0' + h.getDate()).slice(-2); return (iso.slice(0, 10) === hoy ? 'hoy' : m[3] + '/' + m[2]) + ' ' + m[4] + ':' + m[5]; }
+function burbujas(hilo) {
+  return (hilo || []).map(function (m) {
+    var mia = m.de === 'cong';
+    return '<div class="msj ' + (mia ? 'mia' : 'suya') + '"><div class="bur">' + esc(m.texto) + '</div><small>' + esc(mia ? (m.nombre ? m.nombre.replace(/\s*\(.*\)$/, '').split(' ')[0] : 'Usted') : 'Recaudación') + (m.fecha ? ' · ' + esc(horaChat(m.fecha)) : '') + (mia && m.visto ? ' · visto' : '') + '</small></div>';
+  }).join('');
+}
+function chatHtml(a, conCaja) {
+  var resuelta = /resuelta/i.test(a.estado || '');
+  return '<div class="aviso inc chat" data-chat="' + esc(a.id) + '"><p class="et">Incidencia · ' + (resuelta ? 'resuelta' : a.estado === 'Respondida' ? 'le toca a Recaudación' : 'Recaudación espera su respuesta') + (a.nuevos ? ' · <span class="nuevo">' + a.nuevos + (a.nuevos === 1 ? ' mensaje nuevo' : ' mensajes nuevos') + '</span>' : '') + '</p>' +
+    '<h3>' + esc(a.titulo || ('Incidencia en su envío ' + (a.envio || ''))) + '</h3>' +
+    '<div class="hilo">' + burbujas(a.hilo) + '</div>' +
+    (conCaja && !resuelta ? '<div class="caja"><textarea class="in" rows="2" aria-label="Escribe a Recaudación" placeholder="Escribe a Recaudación…"></textarea><button class="btn pri sm" data-enviar="' + esc(a.id) + '">Enviar</button></div>' +
+      '<p class="nota" style="margin:8px 0 0">Puede escribir las veces que necesite. Recaudación cerrará la incidencia cuando esté resuelta.</p>' : '') +
+    (resuelta ? '<p class="nota" style="margin:8px 0 0">Recaudación dio esta incidencia por resuelta.</p>' : '') + '</div>';
+}
+function conectarChats(avisos) {
+  $$('[data-chat]').forEach(function (c) { var h = c.querySelector('.hilo'); if (h) h.scrollTop = h.scrollHeight; });
+  $$('[data-enviar]').forEach(function (b) {
+    var caja = b.parentNode.querySelector('textarea');
+    caja.onkeydown = function (ev) { if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) b.click(); };
+    b.onclick = function () {
+      var t = caja.value.trim(); if (!t) { toast('Escribe tu mensaje'); caja.focus(); return; }
+      b.disabled = true; caja.disabled = true;
+      llamar('responderIncidencia', { token: U.token, cod: cod(), id: b.dataset.enviar, texto: t }).then(function (r) {
+        var a = (avisos || []).filter(function (x) { return x.id === b.dataset.enviar; })[0];
+        if (a) { a.hilo = r.hilo; a.estado = 'Respondida'; a.nuevos = 0; }
+        var card = document.querySelector('[data-chat="' + b.dataset.enviar + '"]');
+        if (a && card) { var tmp = document.createElement('div'); tmp.innerHTML = chatHtml(a, true); card.replaceWith(tmp.firstChild); conectarChats(avisos); }
+        toast('Mensaje enviado a Recaudación');
+      }, function (e) { toast(e.message); b.disabled = false; caja.disabled = false; });
+    };
+  });
+}
 
 // Periodos de «Mis envíos».
 function periodos() { var h = new Date(); return [['mes', 'Este mes'], ['ant', cap(MESES[(h.getMonth() + 11) % 12])], ['anio', String(h.getFullYear())], ['anioAnt', String(h.getFullYear() - 1)], ['todo', 'Todo']]; }

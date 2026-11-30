@@ -148,6 +148,14 @@ a.lnk{text-decoration:none;padding:0}.lnk:hover{text-decoration:underline}
 .aviso .et{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin:0 0 4px}
 .aviso.inc .et,.aviso.Urgente .et{color:var(--bad)}.aviso.Importante .et{color:var(--warn)}
 .aviso h3{margin:0 0 6px;font-size:18px;line-height:1.25;color:var(--navy)}.aviso p{margin:0 0 12px}
+.aviso.chat .hilo{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto;margin:8px 0 10px;padding:2px}
+.msj{display:flex;flex-direction:column;max-width:86%}.msj.suya{align-self:flex-start}.msj.mia{align-self:flex-end;align-items:flex-end}
+.msj .bur{padding:9px 13px;border-radius:18px;white-space:pre-line;line-height:1.4;font-size:15px}
+.msj.suya .bur{background:light-dark(#eef2f9,#172641);color:var(--ink);border-bottom-left-radius:6px}
+.msj.mia .bur{background:var(--grad-btn);color:#fff;border-bottom-right-radius:6px}
+.msj small{font-size:12px;color:var(--muted);margin:3px 6px 0}
+.aviso.chat .caja{display:flex;gap:8px;align-items:flex-end}.aviso.chat .caja textarea{flex:1;min-height:46px;border-radius:18px;resize:vertical}
+.aviso .nuevo{color:var(--bad)}
 .cta{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:24px;padding:22px 20px;background:var(--grad-brand);color:#fff;box-shadow:0 18px 36px -18px rgba(10,58,130,.7);transition:transform .15s var(--ease),box-shadow .15s var(--ease)}
 .cta::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.16) 1.2px,transparent 1.6px);background-size:16px 16px;-webkit-mask-image:radial-gradient(ellipse 50% 90% at 85% 20%,#000,transparent 75%);mask-image:radial-gradient(ellipse 50% 90% at 85% 20%,#000,transparent 75%)}
 .cta:hover{transform:translateY(-1px);box-shadow:0 22px 40px -18px rgba(10,58,130,.8)}
@@ -264,6 +272,6 @@ a.lnk{text-decoration:none;padding:0}.lnk:hover{text-decoration:underline}
 </div></header>
 <main id="app" aria-live="polite"></main>
 <div class="toast" id="toast" role="status"></div>
-<script src="app.js?v=1.4"></script>
+<script src="app.js?v=1.5"></script>
 </body>
 </html>
