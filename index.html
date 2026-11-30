@@ -65,6 +65,21 @@ button{cursor:pointer}
 .menu .mb button:hover{background:var(--soft);color:var(--brand)}
 .menu .mb button.dan{color:var(--bad)}.menu .mb button.dan:hover{background:var(--bad-soft)}
 .menu svg{flex:none}
+/* Campana de incidencias (como en el Panel de Recaudación) */
+.campana{position:relative;width:42px;height:42px;border-radius:50%;border:0;background:var(--card);color:var(--brand);display:grid;place-items:center;box-shadow:0 2px 12px rgba(14,87,181,.14);flex:none;transition:transform .12s}
+.campana:hover{transform:translateY(-1px)}
+.campana i{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--bad);color:#fff;font:700 11px/19px var(--font);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.pop{position:fixed;width:min(360px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 90px));display:flex;flex-direction:column;background:var(--card);border-radius:16px;box-shadow:var(--sh-pop);overflow:hidden;z-index:12;animation:flyIn .18s var(--ease)}
+.pop-cab{background:var(--grad);color:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.pop-cab b{font-size:16px}.pop-cab small{font-size:13px;opacity:.85}
+.pop-l{overflow:auto;padding:6px}
+.pop-i{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;border-radius:12px;padding:10px;color:var(--ink)}
+.pop-i:hover{background:var(--soft)}
+.pdot{width:9px;height:9px;border-radius:50%;margin-top:8px;flex:none;background:var(--line2)}.pdot.r{background:var(--bad)}
+.pt{display:grid;gap:1px;flex:1}.pt .r1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pt .r1 b{font-size:15px}.pt small{font-size:13px;color:var(--muted)}.pt small.nuevo{color:var(--bad);font-weight:700}
+.pt .ult{font-size:13.5px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pop-otros{border:0;border-top:1px solid var(--line2);background:none;color:var(--brand);font-weight:600;font-size:14px;padding:10px 16px;text-align:left}
+.pop-pie{padding:10px 12px;border-top:1px solid var(--line2)}
+.hoja .aviso.chat{box-shadow:none;margin:0}
 
 main{max-width:640px;margin:0 auto;padding:18px 16px 48px;display:flex;flex-direction:column;gap:16px}
 h1{font-size:30px;line-height:1.1;margin:0;color:var(--navy);letter-spacing:-.02em;font-weight:700;text-wrap:balance}
@@ -268,10 +283,11 @@ a.lnk{text-decoration:none;padding:0}.lnk:hover{text-decoration:underline}
 <body>
 <header class="top"><div class="top-in">
   <div class="marca"><img src="logo-ipue.png" alt="IPUE"><span class="vr" aria-hidden="true"></span><span><b>Tesorería</b><small>Formulario Digital Envíos</small></span></div>
+  <button class="campana" id="campana" hidden aria-label="Incidencias" aria-haspopup="dialog" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="campn" hidden></i></button>
   <button class="uchip" id="uchip" hidden aria-haspopup="true" aria-expanded="false"><span class="av" id="uav"></span><span class="ut"><b id="ucod"></b><small>Mi cuenta</small></span></button>
 </div></header>
 <main id="app" aria-live="polite"></main>
 <div class="toast" id="toast" role="status"></div>
-<script src="app.js?v=1.5"></script>
+<script src="app.js?v=1.6"></script>
 </body>
 </html>

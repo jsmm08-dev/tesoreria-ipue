@@ -139,7 +139,9 @@ function render() {
   var dentro = !!(U && U.c);
   document.documentElement.dataset.vista = VIEWS[S.v] && U ? S.v : 'login';
   cerrarMenu();
-  $('#uchip').hidden = !dentro;
+  $('#uchip').hidden = !dentro; $('#campana').hidden = !dentro; cerrarCampana();
+  if (!dentro || AV_COD !== U.c.cod) { AVISOS = null; AV_COD = null; }
+  pintaCampana();
   if (dentro) { $('#uav').textContent = iniciales(U.nombre); $('#ucod').textContent = U.c.cod; }
   (VIEWS[S.v] || VIEWS.login)();
   window.scrollTo(0, 0);
@@ -265,6 +267,7 @@ VIEWS.elegir = function () {
 
 // ── Historial («Mis envíos») ────────────────────────────────────
 var HIST = null;
+var AVISOS = null, AV_COD = null, AV_T = 0;   // avisos de inicio (incidencias y mensajes) de la congregación actual
 var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 var MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 function fISO(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/); return m ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 12), +(m[5] || 0)) : new Date(0); }
@@ -295,7 +298,7 @@ function hojaEnvio(e) {
     '<div class="rl tot"><span>Total declarado</span><span>' + eur(e.total) + '</span></div>' +
     (e.justificante ? '<div class="rl"><span class="nota">Importe del justificante</span><span class="nota">' + eur(e.justificante) + (dif ? ' (' + (dif > 0 ? '+' : '−') + eur(Math.abs(dif)) + ')' : ' ✓') + '</span></div>' : '') + '</div>' +
     '<div style="display:grid;gap:4px;margin-top:18px" class="nota">' + (e.datafono ? '<span>Datáfono: ' + esc(e.datafono) + '</span>' : '') + (e.banco ? '<span>Banco: ' + esc(e.banco) + '</span>' : '') + (e.recibido ? '<span>Declarado: ' + fechaTxt(e.recibido) + ' ' + esc(e.recibido.slice(11, 16)) + (e.usuario ? ' · ' + esc(e.usuario) : '') + '</span>' : '') + '</div>' +
-    (e.incidencia ? (e.incidencia.hilo && e.incidencia.hilo.length ? '<div style="margin-top:14px">' + chatHtml({ id: e.incidencia.id, envio: e.id, estado: e.incidencia.estado, titulo: 'Incidencia · ' + e.incidencia.tipo, hilo: e.incidencia.hilo }, false) + (/resuelta/i.test(e.incidencia.estado) ? '' : '<p class="nota" style="margin:8px 0 0">Para responder, vaya a Inicio.</p>') + '</div>' :
+    (e.incidencia ? (e.incidencia.hilo && e.incidencia.hilo.length ? '<div style="margin-top:14px">' + chatHtml({ id: e.incidencia.id, envio: e.id, estado: e.incidencia.estado, titulo: 'Incidencia · ' + e.incidencia.tipo, hilo: e.incidencia.hilo }, false) + (/resuelta/i.test(e.incidencia.estado) ? '' : avisoDe(e.incidencia.id) ? '<button class="btn pri sm" style="margin-top:10px" data-abrirchat="' + esc(e.incidencia.id) + '">Responder a Recaudación</button>' : '<p class="nota" style="margin:8px 0 0">Para responder, vaya a Inicio.</p>') + '</div>' :
       '<div class="aviso inc" style="margin-top:14px;box-shadow:none"><p class="et">Incidencia · ' + esc(e.incidencia.estado) + '</p><p style="margin:0">' + esc(e.incidencia.tipo) + (e.incidencia.respuesta ? '<br><span class="nota">Respuesta: ' + esc(e.incidencia.respuesta) + '</span>' : '') + '</p></div>') : '') +
     '<button class="btn full" style="margin-top:16px" data-cp>Copiar resumen</button></div>';
   document.body.appendChild(v);
@@ -303,6 +306,7 @@ function hojaEnvio(e) {
   document.addEventListener('keydown', k);
   v.onclick = function (ev) { if (ev.target === v) cerrar(); };
   v.querySelector('[data-x]').onclick = cerrar; v.querySelector('[data-x]').focus();
+  var ac = v.querySelector('[data-abrirchat]'); if (ac) ac.onclick = function () { cerrar(); abrirChat(ac.dataset.abrirchat); };
   v.querySelector('[data-cp]').onclick = function () {
     copiar(U.c.nombre + ' (' + U.c.cod + ') · envío ' + e.id + '\n' + (m === 'ef' ? 'Cajero · ' + e.tipo : MET[m]) + ' · ' + fechaTxt(e.fecha) + '\n' +
       (e.lineas || []).map(function (l) { return (l[1] || C[l[0]] || l[0]) + ': ' + eur(l[2]); }).join('\n') + '\nTotal: ' + eur(e.total) + ' · ' + st.t);
@@ -314,6 +318,7 @@ VIEWS.inicio = function () {
   $('#app').innerHTML = '<p class="nota">Cargando…</p>';
   Promise.all([llamar('inicio', { token: U.token, cod: cod() }), cargarHistorial().catch(function () { return null; })]).then(function (x) {
     var r = x[0], h = x[1];
+    AVISOS = r.avisos; AV_COD = cod(); AV_T = Date.now(); pintaCampana();
     if (!h) HIST = h = { cod: cod(), envios: (r.envios || []).map(function (e) { return Object.assign({ lineas: [] }, e); }), completo: false };
     var E = h.envios, hoy = new Date(), y = hoy.getFullYear(), m = hoy.getMonth();
     var deMes = function (yy, mm, hastaDia) { return E.filter(function (e) { var f = fISO(e.fecha); return f.getFullYear() === yy && f.getMonth() === mm && (!hastaDia || f.getDate() <= hastaDia); }); };
@@ -345,7 +350,7 @@ VIEWS.inicio = function () {
     $$('[data-leer]').forEach(function (b) { b.onclick = function () { b.disabled = true; leer(b.dataset.leer, b.dataset.t); }; });
     $$('[data-resp]').forEach(function (b) { b.onclick = function () { var c = document.querySelector('[data-caja="' + b.dataset.resp + '"]'); c.hidden = !c.hidden; c.querySelector('textarea').focus(); }; });
     $$('[data-envr]').forEach(function (b) { b.onclick = function () { var t = document.querySelector('[data-caja="' + b.dataset.envr + '"] textarea').value.trim(); if (!t) { toast('Escribe la respuesta'); return; } b.disabled = true; leer(b.dataset.envr, b.dataset.t, t); }; });
-    conectarChats(r.avisos);
+    conectarChats();
     var o = $('#otra'); if (o) o.onclick = function () { U.c = null; HIST = null; guardar('u', U); S = { v: 'elegir' }; render(); };
     var ir = function (per) { return function () { S = { v: 'envios', f: { per: per, q: '', met: '', est: '', lim: 40 } }; render(); }; };
     ['#todos', '#todos2'].forEach(function (s) { var b = $(s); if (b) b.onclick = ir('anio'); });
@@ -373,6 +378,7 @@ function chatHtml(a, conCaja) {
     (resuelta ? '<p class="nota" style="margin:8px 0 0">Recaudación dio esta incidencia por resuelta.</p>' : '') + '</div>';
 }
 function conectarChats(avisos) {
+  avisos = avisos || AVISOS;
   $$('[data-chat]').forEach(function (c) { var h = c.querySelector('.hilo'); if (h) h.scrollTop = h.scrollHeight; });
   $$('[data-enviar]').forEach(function (b) {
     var caja = b.parentNode.querySelector('textarea');
@@ -383,13 +389,115 @@ function conectarChats(avisos) {
       llamar('responderIncidencia', { token: U.token, cod: cod(), id: b.dataset.enviar, texto: t }).then(function (r) {
         var a = (avisos || []).filter(function (x) { return x.id === b.dataset.enviar; })[0];
         if (a) { a.hilo = r.hilo; a.estado = 'Respondida'; a.nuevos = 0; }
-        var card = document.querySelector('[data-chat="' + b.dataset.enviar + '"]');
-        if (a && card) { var tmp = document.createElement('div'); tmp.innerHTML = chatHtml(a, true); card.replaceWith(tmp.firstChild); conectarChats(avisos); }
+        var card = b.closest('[data-chat]');
+        if (a && card) { var tmp = document.createElement('div'); tmp.innerHTML = chatHtml(a, true); card.replaceWith(tmp.firstChild); }
+        refrescarChats(); pintaCampana();
         toast('Mensaje enviado a Recaudación');
       }, function (e) { toast(e.message); b.disabled = false; caja.disabled = false; });
     };
   });
 }
+
+// ── Campana: incidencias abiertas, como en el Panel de Recaudación ──
+// Cuenta las que esperan respuesta de la congregación o traen mensajes nuevos, y los mensajes de Recaudación sin leer.
+function avisoDe(id) { return (AVISOS || []).filter(function (x) { return x.id === id; })[0] || null; }
+function incAbiertas() { return (AVISOS || []).filter(function (a) { return a.tipo === 'inc' && !/resuelta/i.test(a.estado || ''); }); }
+function pendienteInc(a) { return a.nuevos > 0 || a.estado !== 'Respondida'; }
+function ultimoMsj(a) { var h = a.hilo || []; return h[h.length - 1] || null; }
+function pintaCampana() {
+  var b = $('#campana'); if (!b) return;
+  var n = incAbiertas().filter(pendienteInc).length + (AVISOS || []).filter(function (a) { return a.tipo !== 'inc'; }).length, i = $('#campn');
+  i.hidden = !n; i.textContent = n > 99 ? '99+' : n;
+  b.setAttribute('aria-label', n ? 'Incidencias y avisos: ' + n + ' pendiente' + (n === 1 ? '' : 's') : 'Incidencias y avisos');
+  if ($('#pop')) abrirCampana(true);
+}
+function cerrarCampana() {
+  var p = $('#pop'); if (p) p.remove(); var b = $('#campana'); if (b) b.setAttribute('aria-expanded', 'false');
+  document.removeEventListener('click', fueraCampana, true); document.removeEventListener('keydown', escCampana);
+}
+function fueraCampana(ev) { if (!ev.target.closest('#pop') && !ev.target.closest('#campana')) cerrarCampana(); }
+function escCampana(ev) { if (ev.key === 'Escape') { cerrarCampana(); $('#campana').focus(); } }
+function cargarAvisos() {
+  var c = cod();
+  return llamar('inicio', { token: U.token, cod: c }).then(function (r) {
+    if (!U || !U.c || U.c.cod !== c) return AVISOS;
+    AVISOS = r.avisos || []; AV_COD = c; AV_T = Date.now(); refrescarChats(); pintaCampana(); return AVISOS;
+  });
+}
+function abrirCampana(repinta) {
+  if ($('#pop') && !repinta) return cerrarCampana();
+  if (!repinta) cerrarMenu();
+  var viejo = $('#pop'); if (viejo) viejo.remove();
+  var fe = function (a) { var u = ultimoMsj(a); return u ? String(u.fecha || '') : ''; };
+  var L = incAbiertas().slice().sort(function (a, b) { return (pendienteInc(b) - pendienteInc(a)) || fe(b).localeCompare(fe(a)); });
+  var nm = (AVISOS || []).filter(function (a) { return a.tipo !== 'inc'; }).length;
+  var p = document.createElement('div'); p.className = 'pop'; p.id = 'pop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Incidencias');
+  p.innerHTML = '<div class="pop-cab"><b>Incidencias</b><small>' + (AVISOS == null ? 'Cargando…' : L.length ? L.length + (L.length === 1 ? ' abierta' : ' abiertas') : 'al día') + '</small></div>' +
+    '<div class="pop-l">' + (L.length ? L.slice(0, 8).map(function (a) {
+      var u = ultimoMsj(a);
+      return '<button class="pop-i" data-io="' + esc(a.id) + '"><span class="pdot ' + (pendienteInc(a) ? 'r' : '') + '" aria-hidden="true"></span><span class="pt"><span class="r1"><b>Envío ' + esc(a.envio || '') + '</b><small>' + esc(u ? horaChat(u.fecha) : '') + '</small></span>' +
+        '<small class="' + (a.nuevos ? 'nuevo' : '') + '">' + (a.nuevos ? a.nuevos + (a.nuevos === 1 ? ' mensaje nuevo' : ' mensajes nuevos') : a.estado === 'Respondida' ? 'Le toca a Recaudación' : 'Recaudación espera su respuesta') + '</small>' +
+        (u ? '<span class="ult">' + (u.de === 'cong' ? 'Usted: ' : '') + esc(String(u.texto || '').replace(/\s+/g, ' ').slice(0, 120)) + '</span>' : '') + '</span></button>';
+    }).join('') : '<p class="nota" style="padding:12px 12px 6px;margin:0">' + (AVISOS == null ? 'Cargando…' : 'No tiene incidencias abiertas. Si Recaudación encuentra algo en un envío, se lo dirá aquí.') + '</p>') + '</div>' +
+    (nm ? '<button class="pop-otros" data-msgs>' + nm + (nm === 1 ? ' mensaje de Recaudación' : ' mensajes de Recaudación') + ' en Inicio ›</button>' : '') +
+    '<div class="pop-pie"><button class="btn full sm" id="vtodas">Ver todas las incidencias</button></div>';
+  document.body.appendChild(p);
+  // Alineada con la campana por la derecha, sin salirse de la pantalla en el móvil.
+  var rc = $('#campana').getBoundingClientRect(), vw = document.documentElement.clientWidth;
+  p.style.top = Math.round(rc.bottom + 8) + 'px'; p.style.right = Math.max(12, Math.min(Math.round(vw - rc.right), vw - p.offsetWidth - 12)) + 'px';
+  $('#campana').setAttribute('aria-expanded', 'true');
+  $$('#pop [data-io]').forEach(function (x) { x.onclick = function () { cerrarCampana(); abrirChat(x.dataset.io); }; });
+  var m = p.querySelector('[data-msgs]'); if (m) m.onclick = function () { cerrarCampana(); if (S.v !== 'inicio') { S = { v: 'inicio' }; render(); } };
+  p.querySelector('#vtodas').onclick = function () { cerrarCampana(); S = { v: 'incidencias' }; render(); };
+  if (repinta) return;
+  document.addEventListener('click', fueraCampana, true); document.addEventListener('keydown', escCampana);
+  (p.querySelector('[data-io]') || p.querySelector('#vtodas')).focus();
+  if (AVISOS == null || Date.now() - AV_T > 60000) cargarAvisos().catch(function () { if (AVISOS == null) { AVISOS = []; pintaCampana(); } });
+}
+// Vuelve a pintar todas las conversaciones visibles con los datos de AVISOS (inicio, hoja del envío o ventana de chat).
+function refrescarChats() {
+  $$('[data-chat]').forEach(function (c) {
+    var a = avisoDe(c.dataset.chat); if (!a) return;
+    var tmp = document.createElement('div'); tmp.innerHTML = chatHtml(a, !!c.querySelector('.caja')); c.replaceWith(tmp.firstChild);
+  });
+  conectarChats();
+}
+// Conversación de una incidencia en una ventana, desde la campana o desde la hoja del envío.
+function abrirChat(id) {
+  var a = avisoDe(id); if (!a) { toast('No se encontró la incidencia.'); return; }
+  a.nuevos = 0; pintaCampana();
+  var v = document.createElement('div'); v.className = 'velo';
+  v.innerHTML = '<div class="hoja" role="dialog" aria-modal="true" aria-label="Incidencia del envío ' + esc(a.envio || '') + '"><div class="asa"></div>' +
+    '<div class="shead"><div><p class="nota" style="margin:0">Envío ' + esc(a.envio || '') + '</p><h2 style="font-size:21px">Conversación con Recaudación</h2></div><button class="btn sm" data-x>Cerrar</button></div>' +
+    chatHtml(a, true) + '<button class="btn full" style="margin-top:14px" data-verenv>Ver el envío</button></div>';
+  document.body.appendChild(v);
+  var cerrar = function () { v.remove(); document.removeEventListener('keydown', k); refrescarChats(); }, k = function (ev) { if (ev.key === 'Escape') cerrar(); };
+  document.addEventListener('keydown', k);
+  v.onclick = function (ev) { if (ev.target === v) cerrar(); };
+  v.querySelector('[data-x]').onclick = cerrar;
+  v.querySelector('[data-verenv]').onclick = function () {
+    var b = this; b.disabled = true;
+    cargarHistorial().then(function (h) {
+      var e = (h && h.envios || []).filter(function (x) { return x.id === a.envio; })[0];
+      if (!e) { toast('No se encontró el envío ' + a.envio); b.disabled = false; return; }
+      cerrar(); hojaEnvio(e);
+    }, function (err) { toast(err.message); b.disabled = false; });
+  };
+  conectarChats();
+  var h = v.querySelector('.hilo'); if (h) h.scrollTop = h.scrollHeight;
+  var t = v.querySelector('textarea'); (t || v.querySelector('[data-x]')).focus();
+}
+VIEWS.incidencias = function () {
+  if (AVISOS == null) { $('#app').innerHTML = '<p class="nota">Cargando…</p>'; cargarAvisos().then(function () { if (S.v === 'incidencias') VIEWS.incidencias(); }, function (e) { $('#app').innerHTML = '<p class="card err">' + esc(e.message) + '</p><button class="btn" id="re">Reintentar</button>'; $('#re').onclick = render; }); return; }
+  var L = incAbiertas().slice().sort(function (a, b) { return pendienteInc(b) - pendienteInc(a); });
+  var res = (HIST && HIST.envios || []).filter(function (e) { return e.incidencia && e.incidencia.hilo && e.incidencia.hilo.length && /resuelta/i.test(e.incidencia.estado || ''); }).slice(0, 10);
+  $('#app').innerHTML = '<div class="volver"><button id="vol" aria-label="Volver al inicio">‹</button><div><h1>Incidencias</h1><p class="nota" style="margin:0">' + esc(U.c.nombre) + ' · ' + esc(U.c.cod) + '</p></div></div>' +
+    '<p class="nota" style="margin:0 0 14px">Conversaciones con Recaudación sobre sus envíos. Puede escribir las veces que necesite; Recaudación las da por resueltas cuando está todo aclarado.</p>' +
+    (L.length ? L.map(function (a) { return chatHtml(a, true); }).join('') : '<section class="card"><p class="vacio" style="margin:0">No tiene incidencias abiertas.</p></section>') +
+    (res.length ? '<h2 style="margin:22px 0 10px;font-size:19px">Resueltas</h2>' + res.map(function (e) { return chatHtml({ id: e.incidencia.id, envio: e.id, estado: e.incidencia.estado, titulo: 'Incidencia en su envío ' + e.id, hilo: e.incidencia.hilo }, false); }).join('') : '');
+  conectarChats();
+  $('#vol').onclick = function () { S = { v: 'inicio' }; render(); };
+};
 
 // Periodos de «Mis envíos».
 function periodos() { var h = new Date(); return [['mes', 'Este mes'], ['ant', cap(MESES[(h.getMonth() + 11) % 12])], ['anio', String(h.getFullYear())], ['anioAnt', String(h.getFullYear() - 1)], ['todo', 'Todo']]; }
@@ -753,7 +861,8 @@ VIEWS.hecho = function () {
   $('#vol').onclick = function () { S = { v: 'inicio' }; render(); };
 };
 
-$('#uchip').onclick = function () { abrirMenu(); };
+$('#uchip').onclick = function () { cerrarCampana(); abrirMenu(); };
+$('#campana').onclick = function () { abrirCampana(); };
 if (DEMO) { var b = document.createElement('div'); b.className = 'demo'; b.textContent = 'Versión de prueba: no se envía nada. Entra con cualquier usuario del tipo nombre.apellido.'; document.body.insertBefore(b, document.body.firstChild); }
 llamar('config').then(function (c) { Object.assign(CONF, c); }).catch(function () { }).then(render);
 })();
