@@ -1,6 +1,6 @@
 # Librerías propias (vendor/)
 
-La web no carga código de otros servidores. El lector de justificantes, sus datos en español y la tipografía se sirven desde tesoreria.ipue.app. La página tiene una política de seguridad (Content-Security-Policy, en `index.html`) que solo permite cargar código de este dominio y enviar datos al servicio de Google. Si alguien lograra colar código, el navegador lo bloquearía.
+La web no carga código de otros servidores. El lector de justificantes, sus datos en español y la tipografía se sirven desde recaudacion.ipue.app. La página tiene una política de seguridad (Content-Security-Policy, en `index.html`) que solo permite cargar código de este dominio y enviar datos al servicio de Google. Si alguien lograra colar código, el navegador lo bloquearía.
 
 | Carpeta | Paquete de npm | Para qué |
 |---|---|---|

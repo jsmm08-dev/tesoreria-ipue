@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Librerías propias de tesoreria.ipue.app (carpeta vendor/).
+ * Librerías propias de recaudacion.ipue.app (carpeta vendor/).
  *
  * La web no carga código de otros servidores: el lector de justificantes (Tesseract), sus datos en
  * español y la tipografía se sirven desde el propio dominio. Este programa los descarga del registro

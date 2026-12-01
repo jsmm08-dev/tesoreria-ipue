@@ -1,4 +1,4 @@
-/* Tesorería IPUE · tesoreria.ipue.app
+/* Tesorería IPUE · recaudacion.ipue.app
  * Página estática. Habla con el servicio de Google Apps Script «Tesorería IPUE» por POST {accion, datos}.
  * Sin ENDPOINT, o con ?demo en la dirección, funciona en modo de prueba sin enviar nada. */
 (function () {
@@ -199,7 +199,7 @@ VIEWS.login = function () {
     '<div><label class="lbl" for="p">Contraseña</label><div class="campo pw"><span class="ico">' + IC.candado + '</span><input class="in" id="p" type="password" autocomplete="current-password"><button type="button" class="ojo" id="ojo" aria-label="Mostrar la contraseña">' + IC.ojo + '</button></div></div>' +
     '<p class="err" id="err" role="alert">' + esc(S.msg || '') + '</p><button class="btn pri full" id="ent">Continuar</button>' +
     '<button type="button" class="ayuda" id="ayuda"><span class="aq" aria-hidden="true">?</span><span>¿No puedes entrar? <b>Avisa a Recaudación</b></span></button></form>' +
-    '<div class="lpie"><button type="button" class="tswitch" id="tsw"><i></i><span id="tswt"></span></button><span class="proto">tesoreria.ipue.app</span></div></section></div>';
+    '<div class="lpie"><button type="button" class="tswitch" id="tsw"><i></i><span id="tswt"></span></button><span class="proto">recaudacion.ipue.app</span></div></section></div>';
   var tt = function () { $('#tswt').textContent = temaActual() === 'dark' ? 'Modo noche' : 'Modo día'; }; tt();
   $('#tsw').onclick = function () { cambiarTema(); tt(); };
   $('#ayuda').onclick = function () { ayudaAcceso($('#u').value, $('#err').textContent); };
