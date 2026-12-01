@@ -67,7 +67,7 @@ button{cursor:pointer}
 .menu svg{flex:none}
 /* Campana de incidencias (como en el Panel de Recaudación) */
 .campana{position:relative;width:42px;height:42px;border-radius:50%;border:0;background:var(--card);color:var(--brand);display:grid;place-items:center;box-shadow:0 2px 12px rgba(14,87,181,.14);flex:none;transition:transform .12s}
-.campana:hover{transform:translateY(-1px)}
+.campana[hidden],.uchip[hidden]{display:none}.campana:hover{transform:translateY(-1px)}
 .campana i{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--bad);color:#fff;font:700 11px/19px var(--font);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .pop{position:fixed;width:min(360px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 90px));display:flex;flex-direction:column;background:var(--card);border-radius:16px;box-shadow:var(--sh-pop);overflow:hidden;z-index:12;animation:flyIn .18s var(--ease)}
 .pop-cab{background:var(--grad);color:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.pop-cab b{font-size:16px}.pop-cab small{font-size:13px;opacity:.85}
@@ -279,6 +279,7 @@ a.lnk{text-decoration:none;padding:0}.lnk:hover{text-decoration:underline}
 @media(max-width:420px){.grid2{grid-template-columns:1fr}.linea{grid-template-columns:1fr 116px}.otro{grid-template-columns:1fr 100px 44px}h1{font-size:27px}.hola h1{font-size:29px}.tres b{font-size:19px}.card{padding:16px}.marca small{font-size:11.5px}.uchip .ut small{display:none}}
 @media(max-width:360px){.marca .vr,.marca small{display:none}}
 </style>
+<script src="tema.js?v=1"></script>
 </head>
 <body>
 <header class="top"><div class="top-in">
@@ -288,6 +289,6 @@ a.lnk{text-decoration:none;padding:0}.lnk:hover{text-decoration:underline}
 </div></header>
 <main id="app" aria-live="polite"></main>
 <div class="toast" id="toast" role="status"></div>
-<script src="app.js?v=1.6"></script>
+<script src="app.js?v=1.7"></script>
 </body>
 </html>

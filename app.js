@@ -139,10 +139,10 @@ function render() {
   var dentro = !!(U && U.c);
   document.documentElement.dataset.vista = VIEWS[S.v] && U ? S.v : 'login';
   cerrarMenu();
-  $('#uchip').hidden = !dentro; $('#campana').hidden = !dentro; cerrarCampana();
+  $('#uchip').hidden = !U; $('#campana').hidden = !dentro; cerrarCampana();   // el menú (tema y salir) también al elegir congregación
   if (!dentro || AV_COD !== U.c.cod) { AVISOS = null; AV_COD = null; }
   pintaCampana();
-  if (dentro) { $('#uav').textContent = iniciales(U.nombre); $('#ucod').textContent = U.c.cod; }
+  if (U) { $('#uav').textContent = iniciales(U.nombre); $('#ucod').textContent = dentro ? U.c.cod : 'Elegir'; }
   (VIEWS[S.v] || VIEWS.login)();
   window.scrollTo(0, 0);
 }
@@ -166,8 +166,8 @@ function abrirMenu() {
   if ($('#menu')) return cerrarMenu();
   var noche = temaActual() === 'dark';
   var m = document.createElement('div'); m.className = 'menu'; m.id = 'menu'; m.setAttribute('role', 'menu');
-  m.innerHTML = '<div class="mh"><b>' + esc(U.nombre || '') + '</b><small>' + esc(U.c.nombre) + ' · ' + esc(U.c.cod) + ' · ' + esc(U.c.rol || 'Pastor') + '</small></div><div class="mb">' +
-    (U.cs.length > 1 ? '<button role="menuitem" data-a="otra">' + IC.casa + 'Cambiar de congregación</button>' : '') +
+  m.innerHTML = '<div class="mh"><b>' + esc(U.nombre || '') + '</b><small>' + (U.c ? esc(U.c.nombre) + ' · ' + esc(U.c.cod) + ' · ' + esc(U.c.rol || 'Pastor') : 'Elija una congregación') + '</small></div><div class="mb">' +
+    (U.c && U.cs.length > 1 ? '<button role="menuitem" data-a="otra">' + IC.casa + 'Cambiar de congregación</button>' : '') +
     '<button role="menuitem" data-a="tema">' + (noche ? IC.sol + 'Modo día' : IC.luna + 'Modo noche') + '</button>' +
     '<button role="menuitem" class="dan" data-a="salir">' + IC.salir + 'Salir</button></div>';
   document.body.appendChild(m); var rc = $('#uchip').getBoundingClientRect(); m.style.top = Math.round(rc.bottom + 8) + 'px'; m.style.right = Math.max(12, Math.round(innerWidth - rc.right)) + 'px'; $('#uchip').setAttribute('aria-expanded', 'true');
