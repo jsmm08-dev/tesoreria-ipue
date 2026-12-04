@@ -133,7 +133,12 @@ function demo(accion, d) {
 }
 
 // ── Estado y vistas ─────────────────────────────────────────────
-var U = recuperar('u'), S = { v: U ? (U.c ? 'inicio' : 'elegir') : 'login' };
+var U = recuperar('u'), MODO = recuperar('modo');   // MODO: 'envios' o 'libro', lo que se eligió al entrar
+// Libro diario (libro/vistas.js): donde está disponible, al entrar se elige entre Envíos y Libro; donde no, se va directo a Envíos.
+function conLibro() { return !!(window.LibroIPUE && U && U.c && window.LibroIPUE.disponible(U.c, DEMO)); }
+function entrada() { return !conLibro() ? 'inicio' : MODO === 'libro' ? 'libro' : MODO === 'envios' ? 'inicio' : 'portal'; }
+function ponerModo(m) { MODO = m || null; guardar('modo', MODO); }
+var S = { v: U ? (U.c ? entrada() : 'elegir') : 'login' };
 var VIEWS = {};
 function render() {
   var dentro = !!(U && U.c);
@@ -143,6 +148,8 @@ function render() {
   if (!dentro || AV_COD !== U.c.cod) { AVISOS = null; AV_COD = null; }
   pintaCampana();
   if (U) { $('#uav').textContent = iniciales(U.nombre); $('#ucod').textContent = dentro ? U.c.cod : 'Elegir'; }
+  if (MODO === 'libro' && dentro && VIEWS[S.v] && S.v !== 'libro' && S.v !== 'portal' && S.v !== 'elegir') ponerModo('envios');   // se ha pasado a Envíos, por ejemplo desde un aviso
+  var ms = $('#msub'); if (ms) ms.textContent = S.v === 'libro' ? 'Libro diario' : S.v === 'portal' ? 'Recaudación' : 'Formulario Digital Envíos';
   (VIEWS[S.v] || VIEWS.login)();
   window.scrollTo(0, 0);
 }
@@ -151,6 +158,7 @@ function temaActual() { var t = document.documentElement.dataset.theme; return t
 function cambiarTema() { var t = temaActual() === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('tes.tema', t); } catch (e) { } }
 function iniciales(n) { var p = String(n || '').trim().split(/\s+/).filter(Boolean); return ((p[0] || '?').charAt(0) + (p[1] || '').charAt(0)).toUpperCase(); }
 var IC = {
+  cambio: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg>',
   sol: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   luna: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
   casa: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
@@ -168,6 +176,7 @@ function abrirMenu() {
   var m = document.createElement('div'); m.className = 'menu'; m.id = 'menu'; m.setAttribute('role', 'menu');
   m.innerHTML = '<div class="mh"><b>' + esc(U.nombre || '') + '</b><small>' + (U.c ? esc(U.c.nombre) + ' · ' + esc(U.c.cod) + ' · ' + esc(U.c.rol || 'Pastor') : 'Elija una congregación') + '</small></div><div class="mb">' +
     (U.c && U.cs.length > 1 ? '<button role="menuitem" data-a="otra">' + IC.casa + 'Cambiar de congregación</button>' : '') +
+    (conLibro() ? '<button role="menuitem" data-a="portal">' + IC.cambio + 'Envíos o Libro diario</button>' : '') +
     '<button role="menuitem" data-a="tema">' + (noche ? IC.sol + 'Modo día' : IC.luna + 'Modo noche') + '</button>' +
     '<button role="menuitem" class="dan" data-a="salir">' + IC.salir + 'Salir</button></div>';
   document.body.appendChild(m); var rc = $('#uchip').getBoundingClientRect(); m.style.top = Math.round(rc.bottom + 8) + 'px'; m.style.right = Math.max(12, Math.round(innerWidth - rc.right)) + 'px'; $('#uchip').setAttribute('aria-expanded', 'true');
@@ -176,12 +185,13 @@ function abrirMenu() {
     if (a === 'tema') cambiarTema();
     else if (a === 'salir') salir();
     else if (a === 'otra') { U.c = null; HIST = null; guardar('u', U); S = { v: 'elegir' }; render(); }
+    else if (a === 'portal') { ponerModo(null); S = { v: 'portal' }; render(); }
   };
   setTimeout(function () { document.addEventListener('click', fueraMenu, true); }, 0);
 }
 document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') cerrarMenu(); });
 
-function salir(msg) { U = null; HIST = null; guardar('u', null); S = { v: 'login', msg: msg || '' }; render(); }
+function salir(msg) { U = null; HIST = null; guardar('u', null); ponerModo(null); if (window.LibroIPUE) window.LibroIPUE.cerrar(); S = { v: 'login', msg: msg || '' }; render(); }
 function cod() { return U.c.cod; }
 function codl() { return U.c.cod.toLowerCase(); }
 function conceptoEsperado(t) { return t === 'gen' ? 'Donativos ' + codl() : t === 'sum' ? 'Donativo SU' + codl() : t === 'alq' ? 'Donativo A' + codl() : t === 'die' ? 'Donativos ' + (U.c.lic || '') : ''; }
@@ -209,7 +219,7 @@ VIEWS.login = function () {
     var fin = espera($('#ent'), 'Entrando…');
     llamar('login', { usuario: $('#u').value.trim().toLowerCase(), clave: $('#p').value }).then(function (r) {
       U = { token: r.token, nombre: r.nombre, cs: r.congregaciones, c: r.congregaciones.length === 1 ? r.congregaciones[0] : null };
-      guardar('u', U); S = { v: U.c ? 'inicio' : 'elegir' }; render();
+      guardar('u', U); ponerModo(null); S = { v: U.c ? entrada() : 'elegir' }; render();
     }).catch(function (e) { fin(); $('#err').textContent = e.message; });
   };
 };
@@ -262,7 +272,7 @@ function ayudaAcceso(usuario, error) {
 
 VIEWS.elegir = function () {
   $('#app').innerHTML = '<h1>¿De qué congregación es el ingreso?</h1><div class="metodos">' + U.cs.map(function (c, i) { return '<button class="opt" data-i="' + i + '"><div><b>' + esc(c.nombre) + '</b><span>' + esc(c.cod) + ' · Distrito ' + esc(c.dist) + '</span></div></button>'; }).join('') + '</div>';
-  $$('[data-i]').forEach(function (b) { b.onclick = function () { U.c = U.cs[+b.dataset.i]; guardar('u', U); S = { v: 'inicio' }; render(); }; });
+  $$('[data-i]').forEach(function (b) { b.onclick = function () { U.c = U.cs[+b.dataset.i]; guardar('u', U); S = { v: entrada() }; render(); }; });
 };
 
 // ── Historial («Mis envíos») ────────────────────────────────────
@@ -864,5 +874,9 @@ VIEWS.hecho = function () {
 $('#uchip').onclick = function () { cerrarCampana(); abrirMenu(); };
 $('#campana').onclick = function () { abrirCampana(); };
 if (DEMO) { var b = document.createElement('div'); b.className = 'demo'; b.textContent = 'Versión de prueba: no se envía nada. Entra con cualquier usuario del tipo nombre.apellido.'; document.body.insertBefore(b, document.body.firstChild); }
+// Libro diario: sus pantallas están en libro/vistas.js y se enganchan aquí, antes de pintar por primera vez.
+if (window.LibroIPUE) window.LibroIPUE.instalar({ VIEWS: VIEWS, demo: DEMO, usuario: function () { return U; }, estado: function () { return S; },
+  ir: function (v, extra) { S = Object.assign({}, extra || {}, { v: v }); render(); }, modo: ponerModo,
+  util: { $: $, $$: $$, esc: esc, toast: toast, idTemp: idTemp } });
 llamar('config').then(function (c) { Object.assign(CONF, c); }).catch(function () { }).then(render);
 })();

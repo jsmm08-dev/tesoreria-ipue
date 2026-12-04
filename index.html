@@ -12,6 +12,7 @@
      Si se cambia el <script> de abajo, hay que actualizar su huella (sha256) aquí; ver vendor/LEEME.md. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HmVBjBzvt0u4OMO3IiWkdvnrXbjfcQQ2VrQoPqk4vEA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="vendor/fuentes.css">
+<link rel="stylesheet" href="libro/libro.css?v=0.3">
 <script>try { var t = localStorage.getItem('tes.tema'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) { }</script>
 <style>
 /* Estilo EDEM · IPUE (edem-frontend/src/lib/theme): azul IPUE de #06224a a #4ea4ee, degradados a 120°,
@@ -283,12 +284,19 @@ a.lnk{text-decoration:none;padding:0}.lnk:hover{text-decoration:underline}
 </head>
 <body>
 <header class="top"><div class="top-in">
-  <div class="marca"><img src="logo-ipue.png" alt="IPUE"><span class="vr" aria-hidden="true"></span><span><b>Tesorería</b><small>Formulario Digital Envíos</small></span></div>
+  <div class="marca"><img src="logo-ipue.png" alt="IPUE"><span class="vr" aria-hidden="true"></span><span><b>Tesorería</b><small id="msub">Formulario Digital Envíos</small></span></div>
   <button class="campana" id="campana" hidden aria-label="Incidencias" aria-haspopup="dialog" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="campn" hidden></i></button>
   <button class="uchip" id="uchip" hidden aria-haspopup="true" aria-expanded="false"><span class="av" id="uav"></span><span class="ut"><b id="ucod"></b><small>Mi cuenta</small></span></button>
 </div></header>
 <main id="app" aria-live="polite"></main>
 <div class="toast" id="toast" role="status"></div>
-<script src="app.js?v=1.8"></script>
+<!-- Libro diario: reglas, datos en el dispositivo, Excel y pantallas. Van antes de app.js, que las engancha al arrancar. -->
+<script src="libro/nucleo.js?v=0.3"></script>
+<script src="libro/datos.js?v=0.3"></script>
+<script src="libro/excel.js?v=0.3"></script>
+<script src="libro/vistas.js?v=0.3"></script>
+<script src="libro/control.js?v=0.3"></script>
+<script src="libro/informes.js?v=0.3"></script>
+<script src="app.js?v=1.9"></script>
 </body>
 </html>
