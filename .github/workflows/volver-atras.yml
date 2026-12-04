@@ -1,0 +1,40 @@
+# Botón de emergencia: vuelve a publicar en recaudacion.ipue.app la web anterior al paso a Svelte
+# (la del 1 de diciembre de 2026: su último cambio, 5196fc6), tal como estaba.
+#  · Se lanza a mano: pestaña Actions → «Volver a la web anterior» → Run workflow.
+#  · No toca el código: solo cambia lo que está publicado.
+#  · Para volver a la web actual: Actions → «Publicar» → Run workflow (en main).
+# Va en dos pasos separados, como «Publicar»: si se publica justo después de guardar, a veces lo guardado aún no aparece.
+name: Volver a la web anterior
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Traer la web anterior
+        uses: actions/checkout@v6
+        with:
+          ref: 5196fc6d11e5f0228a76776b8d65c7c328f32ca5
+      - name: Guardarla para publicarla
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
+  publicar:
+    needs: preparar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@v5
