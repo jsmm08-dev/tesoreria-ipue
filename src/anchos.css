@@ -1,0 +1,271 @@
+/* Distribución según el ancho de la pantalla. Va después de app.css y de libro.css: aquí no hay colores ni componentes nuevos de estilo,
+   solo dónde se pone cada cosa cuando hay más sitio.
+
+   Tramos (las mismas medidas que TRAMOS en src/lib/comun/pantalla.svelte.js):
+     · móvil            < 700 px   una columna, como siempre.
+     · media          700–1023 px   tableta en vertical o móvil apaisado: dos columnas, sin barra lateral.
+     · ancha          ≥ 1024 px     tableta en horizontal u ordenador: tablero con barra lateral, como el Panel de Recaudación.
+     · extra          ≥ 1500 px     monitor grande: más columnas.
+
+   La barra lateral y la cabecera dependen del ancho de la ventana (@media). El reparto de cada pantalla depende del ancho que le queda
+   a su contenido (@container pag), que cambia al plegar la barra. Las listas se vuelven tablas según el ancho de su tarjeta (@container lista).
+   En un navegador sin consultas de contenedor todo queda en una columna, como en el móvil. */
+
+:root{--page:light-dark(#cdd7e8,#070f1c);--nav:light-dark(#6080a8,#5f7fa6)}
+
+/* ── Marco: sin barra lateral no pinta nada ── */
+.marco,.mainc{display:contents}
+.tb-saludo{display:none}
+
+/* ── Envoltorios de pantalla: en una columna no existen, manda el orden del documento ── */
+.pg,.pg-top,.pg-a,.pg-main,.pg-side,.pg-pie{display:contents}
+.rj{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.rj>*{min-width:0}
+.thead,.col{display:none}
+.filtros,.acciones{display:contents}
+.pie-nota{margin:0;text-align:center}
+
+@supports (container-type:inline-size){
+	main{container:pag/inline-size}
+	.card.lista,.lista{container:lista/inline-size}
+}
+
+/* Móviles muy estrechos (320 px): las tablas de cuatro columnas de cifras caben con la letra un punto menor. */
+@media(max-width:340px){
+	.lb-tabla{font-size:13.5px}
+	.lb-tabla th{font-size:10.5px;padding-left:6px}
+	.lb-tabla td{padding-left:6px}
+}
+
+/* ══ Media: tableta en vertical, móvil apaisado ══ */
+@media(min-width:700px){
+	@supports (container-type:inline-size){
+		/* (Con los márgenes de seguridad del móvil apaisado, para que nada quede bajo la muesca.) */
+		main{max-width:1000px;padding:22px max(24px,env(safe-area-inset-right)) 56px max(24px,env(safe-area-inset-left))}
+		.top{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+		.top-in{max-width:952px}
+	}
+	.hoja{max-width:640px}
+}
+/* Apaisado y con poca altura (un móvil tumbado): la cabecera no se queda fija, que quita sitio, y la entrada va en dos mitades. */
+@media(orientation:landscape) and (max-height:520px){
+	.top{position:static}
+	.hoja{max-height:94vh}
+	.bar{position:static}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:640px) and (max-width:899px){
+	.acceso{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);min-height:100dvh}
+	.bpane{padding:20px 22px;gap:12px;justify-content:space-between}
+	.bpane h2{font-size:28px}.bpane .blogo{width:52px}
+	.fstage{margin-top:0;justify-content:center;padding:14px}
+	.lcard{padding:20px;gap:12px}
+	.lcard .greet{font-size:24px}
+}
+
+/* ══ Ancha: tablero con barra lateral ══ */
+.tablero{display:flex;align-items:flex-start;gap:10px;padding:10px;min-height:100dvh;background:var(--page)}
+.tablero .mainc{display:block;flex:1;min-width:0;min-height:calc(100dvh - 20px);background:var(--bg);border-radius:18px;box-shadow:0 2px 16px light-dark(rgba(14,87,181,.08),rgba(0,0,0,.35))}
+.side{position:sticky;top:10px;z-index:7;flex:none;width:232px;height:calc(100dvh - 20px);display:flex;flex-direction:column;background:var(--card);border-radius:18px;border:1px solid light-dark(transparent,#1d2c46);box-shadow:0 2px 16px light-dark(rgba(14,87,181,.10),rgba(0,0,0,.45));transition:width .28s var(--ease)}
+.sb-head{display:flex;align-items:center;gap:10px;padding:16px 14px 14px;border-bottom:1px solid var(--line)}
+.sb-head img{height:38px;width:auto;flex:none}
+.sb-head .vr{width:1px;align-self:stretch;margin:2px 0;background:linear-gradient(transparent,#4ea4ee,transparent);flex:none}
+.sb-brand{overflow:hidden}
+.sb-brand b{display:block;font-size:16px;font-weight:700;color:var(--navy);white-space:nowrap;line-height:1.1}
+.sb-brand small{display:block;font-size:11.5px;font-style:italic;color:var(--sky);white-space:nowrap;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+.sb-toggle{position:absolute;top:26px;right:0;transform:translateX(50%);z-index:2;width:24px;height:24px;padding:0;border-radius:50%;border:1.5px solid var(--line2);background:var(--card);color:var(--brand);box-shadow:0 2px 8px rgba(14,87,181,.18);display:grid;place-items:center;transition:transform .15s}
+.sb-toggle:hover{transform:translateX(50%) scale(1.08)}
+.sb-toggle svg{transition:transform .28s var(--ease)}
+.side nav{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:1px;scrollbar-width:thin}
+.side nav .g{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--subtle);margin:11px 10px 3px;white-space:nowrap}
+.side nav .g:first-child{margin-top:4px}
+.side nav a{display:flex;align-items:center;gap:10px;min-height:35px;padding:0 10px;border-radius:10px;text-decoration:none;color:var(--nav);font-size:15px;white-space:nowrap;transition:background .14s,color .14s}
+.side nav a svg{flex:none;width:18px;height:18px}
+.side nav a:hover{background:light-dark(#f0f5fc,#172641);color:var(--brand)}
+.side nav a[aria-current=page]{background:var(--soft);color:var(--brand);font-weight:600}
+.side nav a .nl{flex:1;overflow:hidden;text-overflow:ellipsis}
+.side nav a i{font-style:normal;font-size:11px;font-weight:700;background:var(--bad);color:#fff;border-radius:999px;padding:0 7px;line-height:18px}
+.sb-foot{padding:8px 8px 12px;border-top:1px solid var(--line);display:grid;gap:1px}
+.sb-foot button{display:flex;align-items:center;gap:10px;width:100%;min-height:35px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--nav);font-size:15px;text-align:left;white-space:nowrap}
+.sb-foot button svg{flex:none;width:18px;height:18px}
+.sb-foot button:hover{background:light-dark(#f0f5fc,#172641);color:var(--brand)}
+.sb-foot .proto{font-size:11.5px;margin:6px 10px 0;text-align:left;line-height:1.35}
+.plegado .side{width:68px}
+.plegado .sb-brand,.plegado .sb-head .vr,.plegado .side nav .g,.plegado .nl,.plegado .sb-foot .bl,.plegado .sb-foot .proto{display:none}
+.plegado .side nav{padding-top:12px}
+.plegado .side nav a,.plegado .sb-foot button{justify-content:center;padding:0;position:relative}
+.plegado .side nav a i{position:absolute;top:2px;right:6px;padding:0 5px;line-height:15px;font-size:10px}
+.plegado .sb-head{justify-content:center;padding:16px 6px 14px}
+.plegado .sb-head img{height:30px}
+.plegado .sb-toggle svg{transform:rotate(180deg)}
+/* Cabecera del tablero: el saludo y la congregación a la izquierda; la campana y la cuenta a la derecha. */
+.tablero .top{top:10px;z-index:6;padding:0 26px;border-radius:18px 18px 0 0;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+/* Al desplazar, lo que pasa por encima de la cabecera y por fuera de sus esquinas redondas no se ve. */
+.tablero .top::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px;background:var(--page)}
+.tablero .top::after{content:"";position:absolute;left:0;right:0;top:0;height:18px;pointer-events:none;
+	background:radial-gradient(circle at 100% 100%,transparent 17.5px,var(--page) 18px) left top/18px 18px no-repeat,radial-gradient(circle at 0 100%,transparent 17.5px,var(--page) 18px) right top/18px 18px no-repeat}
+.tablero .top-in{max-width:1428px;gap:14px;padding:14px 0 12px}
+.tablero .marca{display:none}
+.tablero .tb-saludo{display:flex;flex-direction:column;gap:1px;flex:1}
+.tb-saludo span{font-size:14px;font-weight:300;line-height:1.2;color:light-dark(#7d97b8,#5f7fa6)}
+.tb-saludo b{font-size:22px;font-weight:700;line-height:1.12;letter-spacing:-.02em;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-saludo small{font-size:13px;line-height:1.3;color:var(--muted)}
+.tablero main{max-width:1480px;padding:20px 26px 56px}
+.tablero h1{font-size:26px}
+/* Con la barra lateral, el botón de volver sobra y el saludo ya está en la cabecera. */
+.tablero .volver>button,.tablero .hola{display:none}
+.tablero .no-ancho{display:none}
+
+/* ══ Reparto de una pantalla cuando su contenido tiene sitio ══
+   .pg                top / main | side / pie
+   .pg.con-a          top / a | side / main | side / pie      (algo arriba, a la izquierda)
+   .pg.con-kp         top / a (indicadores, a todo lo ancho) / main | side / pie
+   .pg.mitad          las dos columnas, iguales.
+   .pg.tarde          las dos columnas solo cuando hay mucho sitio (980 px); antes, una.
+   .pg.una            una sola columna, estrecha y centrada (formularios).
+   En el documento, cada parte va en el orden que tiene que tener en el móvil: allí estos envoltorios no existen.
+   .rj es una rejilla de tarjetas iguales (.r2, .r3) o de dos tercios y un tercio (.r21). */
+@container pag (min-width:680px){
+	.pg{display:grid;align-items:start;gap:16px 20px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-areas:"top top" "main side" "pie pie";grid-template-rows:auto 1fr auto}
+	.pg.con-a{grid-template-areas:"top top" "a side" "main side" "pie pie";grid-template-rows:auto auto 1fr auto}
+	.pg.con-kp{grid-template-areas:"top top" "a a" "main side" "pie pie";grid-template-rows:auto auto 1fr auto}
+	.pg.mitad{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+	.pg-top,.pg-a,.pg-main,.pg-side,.pg-pie{display:flex;flex-direction:column;gap:16px;min-width:0}
+	.pg-top{grid-area:top}.pg-a{grid-area:a}.pg-main{grid-area:main}.pg-side{grid-area:side}.pg-pie{grid-area:pie}
+	.pg-pie{align-items:center}
+	.pg-side.pega{position:sticky;top:96px}
+	.pg-side>.cta{order:-1}
+	.pg-side .grid2{grid-template-columns:minmax(0,1fr)}
+	.pg.tarde{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "main" "side" "pie";grid-template-rows:auto}
+	.pg.una{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "main" "side" "pie";grid-template-rows:auto;max-width:720px;width:100%;margin-inline:auto}
+	.rj.r2,.rj.r3{grid-template-columns:repeat(2,minmax(0,1fr))}
+	.rj.r21{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+	.rj.alto{align-items:start}
+	.rj>.todo{grid-column:1/-1}
+	.metodos.par{grid-template-columns:repeat(2,minmax(0,1fr))}
+	/* Barras de botones: no hace falta que ocupen todo el ancho. */
+	.acciones{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+	.acciones .btn.full{width:auto;flex:0 1 auto}
+	.acciones .pie-nota{order:-1;flex:1 1 260px;text-align:left}
+	.rj.r3>.todo3{grid-column:1/-1}
+}
+@container pag (min-width:980px){
+	.pg{grid-template-columns:minmax(0,1fr) clamp(330px,32%,430px);gap:16px 22px}
+	.pg.mitad{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+	.pg.tarde{grid-template-columns:minmax(0,1fr) clamp(330px,32%,430px);grid-template-areas:"top top" "main side" "pie pie";grid-template-rows:auto 1fr auto}
+	.rj.r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+	.rj.r3>.todo3{grid-column:auto}
+	.rj.r21{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+}
+@container pag (min-width:1320px){
+	.pg{grid-template-columns:minmax(0,1fr) clamp(380px,30%,460px)}
+}
+
+/* ── Indicadores (como los del Panel de Recaudación) ── */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}
+.kpi{position:relative;overflow:hidden;display:grid;gap:2px;align-content:start;padding:14px 16px;border-radius:16px;background:var(--card);box-shadow:var(--sh);border:1px solid light-dark(transparent,#1d2c46);text-align:left}
+.kpi::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--grad-btn);opacity:.9}
+.kpi span{font-size:13px;font-weight:600;color:var(--muted)}
+.kpi b{font-size:24px;font-size:clamp(22px,2.1cqi,28px);line-height:1.1;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--navy)}
+.kpi small{font-size:13px;line-height:1.3;color:var(--muted)}
+.kpi .up{color:var(--ok)}.kpi .down{color:var(--bad)}
+.kpi.r b{color:var(--bad)}.kpi.r::before{background:var(--bad)}
+.kpi.a::before{background:var(--m-biz)}
+.kpi.pri{background:var(--grad);border-color:transparent;box-shadow:0 14px 28px -18px rgba(10,58,130,.8)}
+.kpi.pri::before{display:none}
+.kpi.pri span,.kpi.pri small{color:rgba(255,255,255,.84)}
+.kpi.pri b{color:#fff;font-size:30px;font-size:clamp(26px,2.6cqi,34px)}
+.kpis.k5,.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpis.k5 .pri{grid-column:span 2}
+@container pag (min-width:1080px){
+	.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
+	.kpis.k5{grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr))}
+	.kpis.k5 .pri{grid-column:auto}
+}
+button.kpi{cursor:pointer;transition:transform .15s var(--ease)}
+button.kpi:hover{transform:translateY(-1px)}
+
+/* Columnas de cada tabla: icono, nombre, fecha, detalle o número, estado e importe. */
+.t-apuntes{--cols:32px minmax(150px,1.15fr) 62px minmax(0,1.6fr) 118px 104px}
+.t-envios{--cols:32px minmax(140px,1.1fr) 84px 142px minmax(96px,1fr) 104px}
+.t-diezmos{--cols:32px minmax(170px,1fr) 104px 104px 112px}
+.lb-graf{min-width:0}
+.lb-chart text{font-size:11px}
+.lb-chart g.fijo{cursor:default}
+
+/* ── Listas que, con sitio, son tablas: cada fila reparte sus datos en columnas y aparece la cabecera ── */
+@container lista (min-width:700px){
+	.thead,.envio.ft{display:grid;grid-template-columns:var(--cols);column-gap:14px;align-items:center}
+	.thead{padding:2px 6px 8px;border-bottom:1px solid var(--line2);font-size:13px;font-weight:600;color:var(--subtle);white-space:nowrap}
+	.thead .n{text-align:right}
+	.envio.ft{padding:9px 6px}
+	.envio.ft .mi{width:32px;height:32px;font-size:11px}
+	.envio.ft .tx b{font-size:15.5px}
+	.envio.ft .tx small,.envio.ft .im .pill{display:none}
+	.envio.ft .col{display:block;font-size:14.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+	.envio.ft .col .pill+.pill{margin-left:4px}
+	.envio.ft .col.n{text-align:right;color:var(--ink)}
+	.envio.ft .im b{font-size:15.5px}
+	.lista .sec.dia{display:none}
+	.lista>.nota+.thead{margin-top:10px}
+	.envio.ft .col.cmas,.thead .cmas{display:none}
+	.lista .mesg{margin-top:4px}
+}
+
+/* Con más sitio todavía, más columnas: la cuenta y las firmas de cada apunte, y lo declarado en cada envío. */
+@container lista (min-width:1040px){
+	/* (Las columnas se ponen en las filas y no en la tarjeta: la tarjeta es el contenedor que se consulta, y a sí misma no se alcanza.) */
+	.t-apuntes .thead,.t-apuntes .envio.ft{--cols:32px minmax(170px,1.15fr) 62px minmax(0,1.5fr) 96px 62px 118px 104px}
+	.t-envios .thead,.t-envios .envio.ft{--cols:32px minmax(140px,.8fr) 84px 142px minmax(0,1.7fr) minmax(96px,.7fr) 104px}
+	.envio.ft .col.cmas,.thead .cmas{display:block}
+	.envio.ft .col.lb-fir{display:flex;gap:4px}
+}
+.lb-fir i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;background:var(--soft);color:var(--subtle)}
+.lb-fir i.ok{background:var(--ok-soft);color:var(--ok)}
+
+/* ── Fichas: en pantallas anchas, las que acompañan a una lista se abren a un lado ── */
+@media(min-width:1024px){
+	.velo.lado{justify-content:flex-end;align-items:stretch}
+	.velo.lado .hoja{width:min(560px,46vw);max-width:none;height:100dvh;max-height:none;border-radius:24px 0 0 24px;padding:22px 24px 24px;animation:entra .26s var(--ease)}
+	.velo.lado .hoja .asa{display:none}
+	.pop{width:min(400px,calc(100vw - 24px))}
+}
+@keyframes entra{from{transform:translateX(26px);opacity:.6}to{transform:none;opacity:1}}
+
+/* ── Pasos del asistente, en vertical, en el resumen que lo acompaña ── */
+.pasos-v{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.pasos-v li{display:flex;align-items:center;gap:10px;padding:5px 0;color:var(--subtle);font-size:15px}
+.pasos-v li b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--soft);color:var(--subtle)}
+.pasos-v li.hecho{color:var(--muted)}
+.pasos-v li.hecho b{background:var(--ok-soft);color:var(--ok)}
+.pasos-v li.ahora{color:var(--navy);font-weight:600}
+.pasos-v li.ahora b{background:var(--grad-btn);color:#fff}
+
+/* ── Ajustes de componentes cuando hay sitio ── */
+@container pag (min-width:680px){
+	.kp{grid-template-columns:repeat(4,minmax(0,1fr))}
+	.fpanel{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 14px}
+	.fpanel .sec{margin:0}
+	.lb-acc4{grid-template-columns:repeat(2,minmax(0,1fr))}
+	.pg-side .cta{padding:18px 18px}
+	.pg-side .cta b{font-size:19px}
+	.filtros{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
+	.filtros>.buscar,.filtros>.brow{flex:1 1 280px;max-width:440px}
+	.filtros>.seg{flex:0 1 auto;max-width:100%}
+	.seg button{flex:0 0 auto}
+	.bar{position:static;background:none;padding:6px 0 0;justify-content:flex-end}
+	.bar .btn{flex:0 1 220px}
+	.conc code{font-size:22px}
+	.lb-decl{height:100%}
+	.lb-res>.kp,.lb-res>.kpis{order:1}
+	.lb-res>#lfirmar{order:2;align-self:flex-start;width:auto}
+	.lb-res>.lb-enlaces{order:3;justify-content:flex-end;margin-bottom:-6px}
+	.lb-res>.card{order:4}
+	.lb-res>#lmas{order:5}
+}
+@container pag (min-width:980px){
+	.fchips .sep{flex-basis:auto;width:8px}
+	.kp.seis{grid-template-columns:repeat(6,minmax(0,1fr))}
+	.kp.seis .big1{grid-column:span 2}
+	.arq2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}
+	.arq2 .shead{margin-top:0!important}
+}

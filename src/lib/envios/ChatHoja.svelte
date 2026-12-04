@@ -30,7 +30,7 @@
 </script>
 
 {#if a}
-	<Hoja alCerrar={cerrar} etiqueta={'Incidencia del envío ' + (a.envio || '')}>
+	<Hoja lado alCerrar={cerrar} etiqueta={'Incidencia del envío ' + (a.envio || '')}>
 		<div class="shead">
 			<div><p class="nota" style="margin:0">Envío {a.envio || ''}</p><h2 style="font-size:21px">Conversación con Recaudación</h2></div>
 			<button class="btn sm" data-x onclick={cerrar}>Cerrar</button>

@@ -67,36 +67,44 @@
 	</div>
 {/snippet}
 
-<Cab titulo="Presupuesto y balance" dentro />
-<form id="pform" novalidate style="display:contents" {@attach alIntro(guardar, () => (error = ''))}>
-	<p class="nota" style="margin:0">Escribe lo previsto para cada mes. Lo real sale del libro; la propuesta para {B.anio + 1} es la media mensual real más un 5 %.</p>
-	<section class="card">
-		<div class="shead lb-entre"><h2>Entradas</h2><span class="lb-rot">Al mes</span></div>
-		{#each N.TIPOS_ENT as t (t)}{@render fila('ent', t, TIPO[t], ej.ent[t] || 0, false)}{/each}
-	</section>
-	<section class="card">
-		<div class="shead lb-entre"><h2>Salidas</h2><span class="lb-rot">Al mes</span></div>
-		{#each d.filas as id (id)}{@render fila('sal', id, nombreC(id), ej.sal[id] || 0, true)}{:else}<p class="vacio">Añade los conceptos que quieras presupuestar.</p>{/each}
-		<div class="row" style="margin-top:12px">
-			<select class="in lb-sel" id="pmas" aria-label="Añadir un concepto" onchange={(ev) => { const v = ev.currentTarget.value; ev.currentTarget.value = ''; if (v) anadir(v); }}>
-				<option value="">+ Añadir un concepto</option>
-				<Opciones filtro={resto} />
-			</select>
+<div class="pg tarde">
+	<form id="pform" novalidate style="display:contents" {@attach alIntro(guardar, () => (error = ''))}>
+		<div class="pg-top">
+			<Cab titulo="Presupuesto y balance" dentro />
+			<p class="nota" style="margin:0">Escribe lo previsto para cada mes. Lo real sale del libro; la propuesta para {B.anio + 1} es la media mensual real más un 5 %.</p>
 		</div>
-	</section>
-	<section class="card">
-		<div class="shead"><h2>Balance</h2></div>
-		<table class="lb-tabla">
-			<thead><tr><th></th><th>Al mes</th><th>Al año</th><th>Real</th></tr></thead>
-			<tbody>
-				<tr><td>Entradas</td><td id="rem">{eur(tot.e)}</td><td id="rea">{eur(tot.e * 12)}</td><td>{eur(ej.totEnt)}</td></tr>
-				<tr><td>Salidas</td><td id="rsm">{eur(tot.s)}</td><td id="rsa">{eur(tot.s * 12)}</td><td>{eur(ej.totSal)}</td></tr>
-			</tbody>
-			<tfoot>
-				<tr><td>Resultado</td><td id="rrm">{eur(tot.e - tot.s)}</td><td id="rra">{eur((tot.e - tot.s) * 12)}</td><td>{eur(ej.totEnt - ej.totSal)}</td></tr>
-			</tfoot>
-		</table>
-	</section>
-	<p class="err" id="perr" role="alert">{error}</p>
-	<button type="button" class="btn pri full" id="pg" disabled={ocupado} onclick={guardar}>Guardar el presupuesto</button>
-</form>
+		<div class="pg-main">
+			<section class="card">
+				<div class="shead lb-entre"><h2>Entradas</h2><span class="lb-rot">Al mes</span></div>
+				{#each N.TIPOS_ENT as t (t)}{@render fila('ent', t, TIPO[t], ej.ent[t] || 0, false)}{/each}
+			</section>
+			<section class="card">
+				<div class="shead lb-entre"><h2>Salidas</h2><span class="lb-rot">Al mes</span></div>
+				{#each d.filas as id (id)}{@render fila('sal', id, nombreC(id), ej.sal[id] || 0, true)}{:else}<p class="vacio">Añade los conceptos que quieras presupuestar.</p>{/each}
+				<div class="row" style="margin-top:12px">
+					<select class="in lb-sel" id="pmas" aria-label="Añadir un concepto" onchange={(ev) => { const v = ev.currentTarget.value; ev.currentTarget.value = ''; if (v) anadir(v); }}>
+						<option value="">+ Añadir un concepto</option>
+						<Opciones filtro={resto} />
+					</select>
+				</div>
+			</section>
+		</div>
+		<div class="pg-side pega">
+			<section class="card">
+				<div class="shead"><h2>Balance</h2></div>
+				<table class="lb-tabla">
+					<thead><tr><th></th><th>Al mes</th><th>Al año</th><th>Real</th></tr></thead>
+					<tbody>
+						<tr><td>Entradas</td><td id="rem">{eur(tot.e)}</td><td id="rea">{eur(tot.e * 12)}</td><td>{eur(ej.totEnt)}</td></tr>
+						<tr><td>Salidas</td><td id="rsm">{eur(tot.s)}</td><td id="rsa">{eur(tot.s * 12)}</td><td>{eur(ej.totSal)}</td></tr>
+					</tbody>
+					<tfoot>
+						<tr><td>Resultado</td><td id="rrm">{eur(tot.e - tot.s)}</td><td id="rra">{eur((tot.e - tot.s) * 12)}</td><td>{eur(ej.totEnt - ej.totSal)}</td></tr>
+					</tfoot>
+				</table>
+			</section>
+			<p class="err" id="perr" role="alert">{error}</p>
+			<button type="button" class="btn pri full" id="pg" disabled={ocupado} onclick={guardar}>Guardar el presupuesto</button>
+		</div>
+	</form>
+</div>

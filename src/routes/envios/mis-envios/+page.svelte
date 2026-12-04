@@ -8,6 +8,7 @@
 	import { toast } from '#lib/comun/ui.svelte.js';
 	import { C, ESTADOS, MET } from '#lib/envios/catalogo.js';
 	import { cargarHistorial, cargarInicio, envios, historialCorto, llevar } from '#lib/envios/envios.svelte.js';
+	import CabFilas from '#lib/envios/CabFilas.svelte';
 	import FilaEnvio from '#lib/envios/FilaEnvio.svelte';
 	import Grafico from '#lib/envios/Grafico.svelte';
 	import { enRango, estadoDe, mk, pasaFiltros, periodos, rango, suma } from '#lib/envios/reglas.js';
@@ -134,12 +135,14 @@
 		<button id="vol" aria-label="Volver al inicio" onclick={() => ir('/envios')}>‹</button>
 		<div><h1>Mis envíos</h1><p class="nota" style="margin:0">{c.nombre} · {c.cod}</p></div>
 	</div>
-	<div class="seg" role="group" aria-label="Periodo">
-		{#each periodos() as p (p[0])}<button data-per={p[0]} aria-pressed={f.per === p[0]} onclick={() => pon('per', p[0])}>{p[1]}</button>{/each}
-	</div>
-	<div class="brow">
-		<div class="buscar">{@html IC.lupa}<input class="in" id="q" type="search" placeholder="Buscar nº, concepto, importe…" value={f.q} oninput={buscar} aria-label="Buscar en mis envíos" autocomplete="off" /></div>
-		<button class="fbtn" id="fbtn" aria-expanded={f.panel} aria-controls="fpanel" onclick={() => (f.panel = !f.panel)}>{@html IC.filtros}Filtros{#if nFil}<i>{nFil}</i>{/if}</button>
+	<div class="filtros">
+		<div class="seg" role="group" aria-label="Periodo">
+			{#each periodos() as p (p[0])}<button data-per={p[0]} aria-pressed={f.per === p[0]} onclick={() => pon('per', p[0])}>{p[1]}</button>{/each}
+		</div>
+		<div class="brow">
+			<div class="buscar">{@html IC.lupa}<input class="in" id="q" type="search" placeholder="Buscar nº, concepto, importe…" value={f.q} oninput={buscar} aria-label="Buscar en mis envíos" autocomplete="off" /></div>
+			<button class="fbtn" id="fbtn" aria-expanded={f.panel} aria-controls="fpanel" onclick={() => (f.panel = !f.panel)}>{@html IC.filtros}Filtros{#if nFil}<i>{nFil}</i>{/if}</button>
+		</div>
 	</div>
 	{#if f.panel}
 		<div class="card fpanel" id="fpanel">
@@ -161,7 +164,7 @@
 	{#if nFil || f.q}
 		<p class="nota" style="margin:-6px 0 0">{V.L.length} envíos con estos filtros · <button class="lnk" id="limpiar" style="padding:0" onclick={limpiar}>Quitar filtros</button></p>
 	{/if}
-	<div class="kp">
+	<div class="kp seis">
 		<div class="big1">
 			<span>Declarado · {V.R.n}</span><b>{eur(V.T)}</b>
 			{#if V.qConc}<span class="sub">De ello, {V.qConc[0]}: <b style="display:inline;font-size:inherit">{eur(V.qConc[1])}</b></span>{/if}
@@ -175,6 +178,7 @@
 		<div><b>{V.incs}</b><span>con incidencia abierta</span></div>
 	</div>
 	{#if V.L.length}
+		<div class="rj r21 alto">
 		<section class="card">
 			<div class="shead"><h2>{V.R.g === 'dia' ? 'Cada día' : 'Cada mes'}</h2></div>
 			<Grafico B={V.B} />
@@ -192,9 +196,11 @@
 				<p class="nota">El desglose por concepto aparecerá cuando se actualice el servicio.</p>
 			{/each}
 		</section>
+		</div>
 	{/if}
-	<section class="card">
+	<section class="card lista t-envios">
 		<div class="shead"><h2>{V.L.length === 1 ? '1 envío' : V.L.length + ' envíos'}</h2>{#if V.L.length}<button class="lnk" id="csv" onclick={csv}>Descargar (CSV)</button>{/if}</div>
+		{#if V.L.length}<CabFilas />{/if}
 		{#each V.filas as x (x.k)}
 			{#if x.e}<FilaEnvio e={x.e} />{:else}<div class="mesg"><span>{x.mes}</span><span>{eur(x.total)}</span></div>{/if}
 		{:else}

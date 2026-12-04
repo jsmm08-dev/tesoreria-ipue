@@ -17,14 +17,32 @@ Al entrar, las congregaciones del piloto eligen entre Envíos y Libro diario; la
 | Carpeta | Qué hay |
 |---|---|
 | `src/routes/` | Las pantallas. Cada carpeta es una dirección: `/entrar`, `/elegir`, `/portal`, `/envios/…` y `/libro/…`. `+layout.svelte` es la raíz: cabecera, guardia de la sesión y avisos. |
-| `src/lib/comun/` | Lo que comparten las dos partes: la sesión, el acceso al servicio, formatos, iconos, hojas y descargas. |
+| `src/lib/comun/` | Lo que comparten las dos partes: la sesión, el acceso al servicio, formatos, iconos, hojas, descargas, la pantalla (`pantalla.svelte.js`: tramos de ancho) y la barra lateral de las pantallas anchas. |
 | `src/lib/envios/` | Envíos: catálogo, reglas (con pruebas), lector de justificantes, modo de prueba y los pasos de «Declarar un ingreso». |
 | `src/lib/libro/` | Libro diario: las reglas (`nucleo.js`, con pruebas), los datos en el dispositivo, el Excel, el enlace con Envíos y las piezas de las pantallas. |
 | `src/app.css`, `src/lib/libro/libro.css` | El diseño: el de EDEM (azul IPUE, degradados, tarjetas y campos en píldora, modo día y noche). Tipografía Myriad Pro si está instalada; si no, Source Sans 3. |
+| `src/anchos.css` | Dónde va cada cosa según el ancho de la pantalla (ver «Se adapta a cada pantalla»). |
 | `static/` | Lo que se publica tal cual: `vendor/` (lector y tipografía propios), `tema.js` y `CNAME`. |
 | `herramientas/` | `actualizar-vendor.mjs` (librerías propias) y `vista-previa.mjs` (la web en un solo archivo). |
 
 Las direcciones van detrás de `#` (`recaudacion.ipue.app/#/libro/culto`): así la web sigue siendo un solo `index.html` y se puede alojar en cualquier sitio, también dentro de EDEM o de una aplicación.
+
+## Se adapta a cada pantalla
+
+La misma web se reparte de forma distinta según el ancho de la pantalla, y cambia sola al girar el dispositivo o al cambiar el tamaño de la ventana, sin perder lo que se esté escribiendo.
+
+| Tramo | Ancho de la ventana | Cómo se ve |
+|---|---|---|
+| Móvil | menos de 700 px | Una columna, como siempre. |
+| Media | de 700 a 1023 px | Tableta en vertical o móvil apaisado: dos columnas. Sin barra lateral: se navega con los botones de cada pantalla. |
+| Ancha | 1024 px o más | Tableta en horizontal u ordenador: un tablero como el del Panel de Recaudación. Barra lateral plegable con todas las secciones, indicadores, listas en forma de tabla, formularios con su resumen al lado y fichas que se abren a la derecha. |
+| Extra | 1500 px o más | Monitor grande: más columnas en las tablas. |
+
+- Las medidas están en `src/lib/comun/pantalla.svelte.js` (`TRAMOS`) y, las mismas, en `src/anchos.css`. Si se cambian, en los dos sitios.
+- `src/anchos.css` decide dónde va cada cosa. La barra lateral depende del ancho de la ventana. El reparto de cada pantalla depende del ancho que le queda a su contenido (consultas de contenedor, `@container pag`), que cambia al plegar la barra; y cada lista se vuelve tabla según el ancho de su tarjeta (`@container lista`). En un navegador antiguo, sin consultas de contenedor, todo queda en una columna.
+- En el código de las pantallas solo se pregunta por el tramo (`pantalla.ancha`) para lo que se enseña únicamente cuando hay sitio: los indicadores, la gráfica del año o el resumen que acompaña a un formulario.
+- La barra lateral empieza plegada (solo iconos) por debajo de 1280 px si hay ratón, y desplegada en las pantallas táctiles. Lo que elija cada persona se recuerda en su navegador (`tes.barra`).
+- **Para una pantalla nueva:** se escribe en el orden que debe tener en el móvil y se envuelve en `.pg` con sus partes (`.pg-top`, `.pg-main`, `.pg-side`, `.pg-pie`). En el móvil esos envoltorios no existen; con sitio, `.pg-main` va a la izquierda y `.pg-side` a la derecha. Las variantes están explicadas en `src/anchos.css`.
 
 ## Trabajar con ella
 

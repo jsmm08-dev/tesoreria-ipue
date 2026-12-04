@@ -24,7 +24,7 @@
 	}
 </script>
 
-<Hoja alCerrar={cerrar} etiqueta={'Envío ' + e.id}>
+<Hoja lado alCerrar={cerrar} etiqueta={'Envío ' + e.id}>
 	<div class="shead">
 		<div><p class="nota" style="margin:0">{e.id}</p><h2 style="font-size:21px">{titulo}</h2></div>
 		<button class="btn sm" data-x onclick={cerrar}>Cerrar</button>

@@ -4,6 +4,7 @@
 <script>
 	import { ahoraLocal, idTemp } from '#lib/comun/formato.js';
 	import { ir } from '#lib/comun/ir.js';
+	import { pantalla } from '#lib/comun/pantalla.svelte.js';
 	import { recoger } from '#lib/envios/borrador.js';
 	import { PASOS } from '#lib/envios/catalogo.js';
 	import Desglose from '#lib/envios/pasos/Desglose.svelte';
@@ -11,6 +12,7 @@
 	import Justificante from '#lib/envios/pasos/Justificante.svelte';
 	import Metodo from '#lib/envios/pasos/Metodo.svelte';
 	import Revisar from '#lib/envios/pasos/Revisar.svelte';
+	import ResumenDeclaracion from '#lib/envios/ResumenDeclaracion.svelte';
 	import { lineasCod, nuevaDeclaracion } from '#lib/envios/reglas.js';
 	import AnotarEntrega from '#lib/libro/AnotarEntrega.svelte';
 	import { enlazar } from '#lib/libro/declarar.js';
@@ -21,6 +23,7 @@
 	let d = $state(previa ? previa.d : nuevaDeclaracion(idTemp(), ahoraLocal(0)));
 	let paso = $state('metodo'), resguardo = $state.raw(null);
 	const n = $derived(ORDEN.indexOf(paso) + 1);
+	const ancha = $derived(pantalla.ancha);
 	// Con el libro diario: lo que viene de él queda enlazado; lo que se declara aquí por el cajero se puede anotar en él (los diezmos van aparte).
 	let enLibro = $state(''), envio = $state.raw(null);
 
@@ -43,29 +46,36 @@
 	}
 </script>
 
-{#if n}
-	<div class="paso">
-		<small>Paso {n} de 4 · {PASOS[n - 1]}</small>
-		<div class="pasos" aria-hidden="true">{#each ORDEN as p, i (p)}<i class:on={i < n}></i>{/each}</div>
-	</div>
-{/if}
-{#if paso === 'metodo'}
-	<Metodo bind:d alCancelar={() => ir(previa?.volver || '/envios')} alSeguir={() => a('desglose')} />
-{:else if paso === 'desglose'}
-	<Desglose bind:d alVolver={() => a('metodo')} alSeguir={() => a('justificante')} />
-{:else if paso === 'justificante'}
-	<Justificante bind:d alVolver={() => a('desglose')} alSeguir={() => a('revisar')} />
-{:else if paso === 'revisar'}
-	<Revisar bind:d alVolver={() => a('justificante')} alEnviar={enviado} />
-{:else if resguardo}
-	<Hecho r={resguardo} alVolver={() => ir('/envios')}>
-		{#if enLibro}
-			<section class="card lb-form" id="enlibro">
-				<div><h2>En el libro diario</h2><p class="nota" style="margin:4px 0 0">{enLibro}</p></div>
-				<button class="btn full" id="allibro" onclick={() => ir(previa?.volver || '/libro')}>Volver al libro diario</button>
-			</section>
-		{:else if envio}
-			<AnotarEntrega e={envio} />
+<div class="pg" class:una={!ancha || !n}>
+	<div class="pg-top">
+		{#if n}
+			<div class="paso">
+				<small>Paso {n} de 4 · {PASOS[n - 1]}</small>
+				<div class="pasos" aria-hidden="true">{#each ORDEN as p, i (p)}<i class:on={i < n}></i>{/each}</div>
+			</div>
 		{/if}
-	</Hecho>
-{/if}
+	</div>
+	<div class="pg-main">
+		{#if paso === 'metodo'}
+			<Metodo bind:d alCancelar={() => ir(previa?.volver || '/envios')} alSeguir={() => a('desglose')} />
+		{:else if paso === 'desglose'}
+			<Desglose bind:d alVolver={() => a('metodo')} alSeguir={() => a('justificante')} />
+		{:else if paso === 'justificante'}
+			<Justificante bind:d alVolver={() => a('desglose')} alSeguir={() => a('revisar')} />
+		{:else if paso === 'revisar'}
+			<Revisar bind:d alVolver={() => a('justificante')} alEnviar={enviado} />
+		{:else if resguardo}
+			<Hecho r={resguardo} alVolver={() => ir('/envios')}>
+				{#if enLibro}
+					<section class="card lb-form" id="enlibro">
+						<div><h2>En el libro diario</h2><p class="nota" style="margin:4px 0 0">{enLibro}</p></div>
+						<button class="btn full" id="allibro" onclick={() => ir(previa?.volver || '/libro')}>Volver al libro diario</button>
+					</section>
+				{:else if envio}
+					<AnotarEntrega e={envio} />
+				{/if}
+			</Hecho>
+		{/if}
+	</div>
+	{#if ancha && n}<div class="pg-side pega"><ResumenDeclaracion {d} {n} /></div>{/if}
+</div>

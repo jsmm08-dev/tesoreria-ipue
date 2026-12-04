@@ -19,9 +19,10 @@ Está hecho en Svelte 5 (runas) sobre SvelteKit 3, como el resto de la web. Las 
 | `declarar.js` | El puente con el asistente de Envíos: abrirlo con la declaración ya rellena y dejar anotado en el libro con qué envío se declaró. |
 | `formato.js`, `archivos.js`, `impresion.svelte.js`, `ficha.svelte.js` | Formatos (céntimos y fechas), fotos y PDF de los justificantes, lo que se manda a imprimir y la ficha que está abierta. |
 | `FirmaPad.svelte`, `HojaFirmar.svelte`, `Trazo.svelte`, `FirmaPuesta.svelte` | Firmar: el recuadro táctil, la hoja para firmar uno o varios apuntes y el dibujo de una firma guardada. |
-| `Detalle.svelte`, `Fila.svelte`, `Recibo.svelte`, `Adjunto.svelte` | La ficha de un apunte (ver, justificantes, firmas, corregir y anular), su línea en las listas, su recibo y cada justificante. |
+| `Detalle.svelte`, `Fila.svelte`, `Recibo.svelte`, `Adjunto.svelte` | La ficha de un apunte (ver, justificantes, firmas, corregir y anular), su línea en las listas (con sitio, la fila de una tabla), su recibo y cada justificante. |
 | `AnotarEntrega.svelte`, `YaDeclarado.svelte` | De Envíos al libro: anotar como entrega un envío ya hecho, o enlazar un ingreso del libro con el envío que le corresponde. |
 | `Cab`, `Opciones`, `Destinos`, `Seg`, `Fecha`, `Etq`, `Aviso`, `BotonArchivo`, `Miniatura`, `ConceptoNuevo`, `TablaArqueo`, `Veredicto`, `ZonaImpresion` (`.svelte`) | Piezas pequeñas que comparten las pantallas. |
+| `GraficaMeses.svelte`, `Contexto.svelte`, `CabFilas.svelte` | Para las pantallas anchas: la gráfica de entradas y salidas de los doce meses (inicio e informes), la caja y los últimos apuntes que acompañan a un formulario, y la cabecera de las tablas de apuntes. El reparto según el ancho está en `src/anchos.css` (ver el README). |
 | `libro.css` | Estilos propios, con el prefijo `lb-`, y lo que se imprime. El resto del diseño está en `src/app.css`. |
 | `nucleo.test.js`, `enlace.test.js` | Pruebas de las reglas: `npm test` |
 

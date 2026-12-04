@@ -71,47 +71,59 @@
 	</section>
 {/snippet}
 
-<Cab titulo="Arqueo de caja" dentro />
-<form id="qform" novalidate style="display:contents" {@attach alIntro(guardar, () => (error = ''))}>
-	<section class="card">
-		<div class="lb-entre"><h2>Efectivo según el libro</h2><b class="lb-cifra2">{eur(caja)}</b></div>
-		<p class="nota" style="margin:6px 0 0">Cuenta lo que hay en la caja ahora. Si guardas diezmos u otro dinero que no es del libro, apártalo o anótalo abajo.</p>
-	</section>
-	<section class="card">
-		<div class="shead"><h2>Billetes</h2></div>
-		{@render filas(N.DENOMINACIONES.filter((x) => x >= 500))}
-		<div class="shead" style="margin-top:16px"><h2>Monedas</h2></div>
-		{@render filas(N.DENOMINACIONES.filter((x) => x < 500))}
-	</section>
-	<section class="card lb-form">
-		<div>
-			<label class="lbl" for="aap">Dinero de la caja que no es del libro</label>
-			<input class="in" id="aap" inputmode="decimal" placeholder="0,00" autocomplete="off" bind:value={d.apartado} aria-invalid={revisado && importeMalo(d.apartado) ? 'true' : undefined} />
+<div class="pg">
+	<div class="pg-top"><Cab titulo="Arqueo de caja" dentro /></div>
+	<form id="qform" novalidate style="display:contents" {@attach alIntro(guardar, () => (error = ''))}>
+		<div class="pg-main">
+			<section class="card">
+				<div class="lb-entre"><h2>Efectivo según el libro</h2><b class="lb-cifra2">{eur(caja)}</b></div>
+				<p class="nota" style="margin:6px 0 0">Cuenta lo que hay en la caja ahora. Si guardas diezmos u otro dinero que no es del libro, apártalo o anótalo abajo.</p>
+			</section>
+			<section class="card">
+				<div class="arq2">
+					<div>
+						<div class="shead"><h2>Billetes</h2></div>
+						{@render filas(N.DENOMINACIONES.filter((x) => x >= 500))}
+					</div>
+					<div>
+						<div class="shead" style="margin-top:16px"><h2>Monedas</h2></div>
+						{@render filas(N.DENOMINACIONES.filter((x) => x < 500))}
+					</div>
+				</div>
+			</section>
 		</div>
-		<div class="lb-mes" style="margin:0">
-			<div><span>Contado</span><b id="atot">{eur(total)}</b></div>
-			<div><span>Menos lo que no es del libro</span><b id="aapv">{eur(-apartado)}</b></div>
-			<div><span>Según el libro</span><b>{eur(caja)}</b></div>
-			<div><span>Arqueo</span><b id="adif">{#if total || apartado}<Veredicto dif={total - apartado - caja} />{:else}—{/if}</b></div>
+		<div class="pg-side">
+			<section class="card lb-form">
+				<div>
+					<label class="lbl" for="aap">Dinero de la caja que no es del libro</label>
+					<input class="in" id="aap" inputmode="decimal" placeholder="0,00" autocomplete="off" bind:value={d.apartado} aria-invalid={revisado && importeMalo(d.apartado) ? 'true' : undefined} />
+				</div>
+				<div class="lb-mes" style="margin:0">
+					<div><span>Contado</span><b id="atot">{eur(total)}</b></div>
+					<div><span>Menos lo que no es del libro</span><b id="aapv">{eur(-apartado)}</b></div>
+					<div><span>Según el libro</span><b>{eur(caja)}</b></div>
+					<div><span>Arqueo</span><b id="adif">{#if total || apartado}<Veredicto dif={total - apartado - caja} />{:else}—{/if}</b></div>
+				</div>
+				<div><label class="lbl" for="ano">Nota</label><input class="in" id="ano" maxlength="200" autocomplete="off" bind:value={d.nota} /></div>
+				<p class="err" id="aerr" role="alert">{error}</p>
+				<button type="button" class="btn pri full" id="ag" disabled={ocupado} onclick={guardar}>Guardar el arqueo</button>
+			</section>
+			<section class="card">
+				<div class="shead"><h2>Arqueos anteriores</h2></div>
+				{#each anteriores as a (a.id)}
+					<button type="button" class="envio lb-fila" data-arq={a.id} onclick={() => (viendo = a.id)}>
+						<span class="tx"><b>{cuando(a.en)}</b><small>{a.por || ''}</small></span>
+						<span class="im"><b>{eur(a.total - a.apartado)}</b><Veredicto dif={a.dif} /></span>
+					</button>
+				{:else}
+					<p class="vacio">Todavía no hay arqueos.</p>
+				{/each}
+			</section>
 		</div>
-		<div><label class="lbl" for="ano">Nota</label><input class="in" id="ano" maxlength="200" autocomplete="off" bind:value={d.nota} /></div>
-		<p class="err" id="aerr" role="alert">{error}</p>
-		<button type="button" class="btn pri full" id="ag" disabled={ocupado} onclick={guardar}>Guardar el arqueo</button>
-	</section>
-</form>
-<section class="card">
-	<div class="shead"><h2>Arqueos anteriores</h2></div>
-	{#each anteriores as a (a.id)}
-		<button class="envio lb-fila" data-arq={a.id} onclick={() => (viendo = a.id)}>
-			<span class="tx"><b>{cuando(a.en)}</b><small>{a.por || ''}</small></span>
-			<span class="im"><b>{eur(a.total - a.apartado)}</b><Veredicto dif={a.dif} /></span>
-		</button>
-	{:else}
-		<p class="vacio">Todavía no hay arqueos.</p>
-	{/each}
-</section>
+	</form>
+</div>
 {#if visto}
-	<Hoja alCerrar={() => (viendo = '')}>
+	<Hoja lado alCerrar={() => (viendo = '')}>
 		<p class="sec" style="margin-top:0">Arqueo de caja</p>
 		<h2 class="lb-h">{cuando(visto.en)}</h2>
 		<p style="margin:8px 0 12px"><Veredicto dif={visto.dif} /></p>

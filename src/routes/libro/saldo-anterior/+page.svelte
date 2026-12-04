@@ -27,16 +27,20 @@
 	}
 </script>
 
-<Cab titulo="Saldo anterior" dentro />
-<form class="card lb-form" id="af" novalidate {@attach alIntro(guardar, () => g.tocar())}>
-	<p class="nota" style="margin:0">El efectivo que había en la caja al empezar el libro de {L.anio}.</p>
-	<div class="grid2">
-		<div><label class="lbl" for="afe">Fecha</label><Fecha id="afe" bind:value={f} /></div>
-		<div>
-			<label class="lbl" for="aim">Efectivo en caja</label>
-			<input class="in" id="aim" inputmode="decimal" placeholder="0,00" autocomplete="off" bind:value={imp} aria-invalid={g.revisado && importeMalo(imp) ? 'true' : undefined} />
-		</div>
+<div class="pg una">
+	<div class="pg-top"><Cab titulo="Saldo anterior" dentro /></div>
+	<div class="pg-main">
+		<form class="card lb-form" id="af" novalidate {@attach alIntro(guardar, () => g.tocar())}>
+			<p class="nota" style="margin:0">El efectivo que había en la caja al empezar el libro de {L.anio}.</p>
+			<div class="grid2">
+				<div><label class="lbl" for="afe">Fecha</label><Fecha id="afe" bind:value={f} /></div>
+				<div>
+					<label class="lbl" for="aim">Efectivo en caja</label>
+					<input class="in" id="aim" inputmode="decimal" placeholder="0,00" autocomplete="off" bind:value={imp} aria-invalid={g.revisado && importeMalo(imp) ? 'true' : undefined} />
+				</div>
+			</div>
+			<Aviso {g} id="aerr" />
+			<button type="button" class="btn pri full" id="ag" disabled={g.ocupado} onclick={guardar}>{g.confirmar ? 'Guardar de todos modos' : 'Guardar'}</button>
+		</form>
 	</div>
-	<Aviso {g} id="aerr" />
-	<button type="button" class="btn pri full" id="ag" disabled={g.ocupado} onclick={guardar}>{g.confirmar ? 'Guardar de todos modos' : 'Guardar'}</button>
-</form>
+</div>

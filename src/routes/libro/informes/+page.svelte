@@ -2,8 +2,10 @@
      filtros de periodo, cuenta y vía. Desde aquí se descarga el libro en Excel. -->
 <script>
 	import { IC } from '#lib/comun/iconos.js';
+	import { pantalla } from '#lib/comun/pantalla.svelte.js';
 	import { sesion } from '#lib/comun/sesion.svelte.js';
 	import Cab from '#lib/libro/Cab.svelte';
+	import GraficaMeses from '#lib/libro/GraficaMeses.svelte';
 	import { MES3, MESES, cap, eur, fechaCorta, hoyISO } from '#lib/libro/formato.js';
 	import { imprimir } from '#lib/libro/impresion.svelte.js';
 	import { bajarExcel, libro, nombreC } from '#lib/libro/libro.svelte.js';
@@ -24,10 +26,7 @@
 	const conVoto = $derived(Object.keys(B.cat).filter((id) => B.cat[id].g === 'vp'));
 	const vt = $derived(N.votos(B.mov, f.voto, B.anio)), mv = $derived(vt.meses.map((x, i) => i).filter((i) => vt.meses[i]));
 
-	// Columnas de los doce meses.
-	const W = 360, H = 150, BASE = 124, PASO = W / 12;
-	const mx = $derived(Math.max(1, ...R.porMes.map((r) => Math.max(r.ent, r.sal))));
-	const alto = (v) => (v ? Math.max(2, Math.round((104 * v) / mx)) : 0);
+	// Al pulsar un mes de la gráfica se elige; si ya lo estaba, se vuelve a todo el año.
 	const elegirMes = (k) => (f.mes = +f.mes === k ? 0 : k);
 </script>
 
@@ -94,32 +93,24 @@
 	<div><b>{eur(R.ent - salidas, true)}</b><span>Resultado</span></div>
 	<div><b>{eur(caja)}</b><span>En caja hoy</span></div>
 </div>
+<div class="rj r21 alto">
 <section class="card">
 	<div class="shead"><h2>Entradas y salidas por meses</h2></div>
 	<!-- El mes elegido va resaltado; al pulsar una columna se elige ese mes. -->
-	<svg class="lb-chart" viewBox="0 0 {W} {H}" role="img" aria-label="Entradas y salidas por meses">
-		<line x1="0" y1={BASE} x2={W} y2={BASE} class="eje" />
-		{#each R.porMes as r, i (i)}
-			{@const x = i * PASO}
-			<g class:off={f.mes && f.mes !== i + 1} data-mesg={i + 1} tabindex="0" role="button" aria-label="{cap(MESES[i])}: entradas {eur(r.ent)}, salidas {eur(r.sal)}" onclick={() => elegirMes(i + 1)}
-				onkeydown={(ev) => (ev.key === 'Enter' || ev.key === ' ') && (ev.preventDefault(), elegirMes(i + 1))}>
-				<title>{cap(MESES[i])} · entradas {eur(r.ent)} · salidas {eur(r.sal)}</title>
-				<rect {x} y="0" width={PASO} height={H} class="zona" />
-				<rect x={x + 5} y={BASE - alto(r.ent)} width="9" height={alto(r.ent)} rx="2" class="e" />
-				<rect x={x + 16} y={BASE - alto(r.sal)} width="9" height={alto(r.sal)} rx="2" class="s" />
-				<text x={x + PASO / 2} y={H - 8} text-anchor="middle">{MES3[i]}</text>
-			</g>
-		{/each}
-	</svg>
+	<GraficaMeses porMes={R.porMes} mes={+f.mes} alElegir={elegirMes} alto={pantalla.media ? 220 : 170} />
 	<p class="lb-ley"><span><i class="e"></i>Entradas</span><span><i class="s"></i>Gastos y entregas</span></p>
 </section>
 <section class="card">
 	<div class="shead"><h2>Por tipo de movimiento · {periodo}</h2></div>
 	{#if tipos.length}{@render porTipo()}{:else}<p class="vacio">Nada en este periodo.</p>{/if}
 </section>
+</div>
+<div class="rj r3 alto">
 <section class="card"><div class="shead"><h2>Entradas por concepto</h2></div>{@render barras(conNombre(R.entConcepto))}</section>
 <section class="card"><div class="shead"><h2>Salidas por concepto</h2></div>{@render barras(conNombre(R.salConcepto))}</section>
-<section class="card"><div class="shead"><h2>Entradas por culto</h2></div>{@render barras(R.porCulto)}</section>
+<section class="card todo3"><div class="shead"><h2>Entradas por culto</h2></div>{@render barras(R.porCulto)}</section>
+</div>
+<div class="rj r2 alto">
 <section class="card">
 	<div class="shead"><h2>Misiones · año {B.anio}</h2></div>
 	{@render misiones()}
@@ -138,6 +129,9 @@
 		{/if}
 	</div>
 </section>
-<button class="btn pri full" id="ixls" onclick={bajarExcel}>Descargar el libro en Excel</button>
-<button class="btn full lb-ico" id="iimp" onclick={() => imprimir(docInforme)}>{@html IC.imprimir}Imprimir este informe</button>
-<p class="nota" style="margin:0;text-align:center">El Excel lleva las hojas de siempre: libro contable, diezmos, informes, presupuesto y arqueo.</p>
+</div>
+<div class="acciones">
+	<button class="btn pri full" id="ixls" onclick={bajarExcel}>Descargar el libro en Excel</button>
+	<button class="btn full lb-ico" id="iimp" onclick={() => imprimir(docInforme)}>{@html IC.imprimir}Imprimir este informe</button>
+	<p class="nota pie-nota">El Excel lleva las hojas de siempre: libro contable, diezmos, informes, presupuesto y arqueo.</p>
+</div>

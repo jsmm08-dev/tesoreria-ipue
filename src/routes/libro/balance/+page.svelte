@@ -113,79 +113,88 @@
 	</section>
 {/snippet}
 
-<Cab titulo="Balance del mes" dentro />
-{#if conDatos.length}
-	<div class="seg" role="group" aria-label="Mes">
-		{#each conDatos as k (k)}<button data-bmes={k} aria-pressed={k === mes} onclick={() => ((mes = k), (error = ''))}>{cap(MESES[k - 1])}{N.cierreDe(B.cier, B.anio, k) ? ' ✓' : ''}</button>{/each}
-	</div>
-{/if}
-<section class="card">
-	<div class="shead lb-entre">
-		<h2>{cap(nm)} de {B.anio}</h2>
-		{#if c}<span class="pill p-ok">Asentado</span>{:else if !fin}<span class="pill p-re">Mes en curso</span>{:else if puesta.rec || puesta.pas}<span class="pill p-fp">Falta una firma</span>{:else}<span class="pill p-fp">Por asentar</span>{/if}
-	</div>
-	<div class="lb-mes lb-bal">{@render filasBalance()}</div>
-	<p class="nota" style="margin:0">
-		De esa caja, {eur(b.fondoLocal)} son fondo local y {eur(b.pendiente)} estaban pendientes de entregar.{b.entNac ? ' Además entraron ' + eur(b.entNac) + ' directamente en la nacional, por TPV, Bizum o transferencia.' : ''}
-	</p>
-</section>
-{#if b.diez.imp}
-	<section class="card">
-		<div class="shead"><h2>Diezmos del mes</h2></div>
-		<div class="lb-mes" style="margin:0">
-			<div><span>Recibido</span><b>{eur(b.diez.imp)}</b></div>
-			<div><span>Diezmo de diezmos (10 %)</span><b>{eur(b.diez.dd)}</b></div>
-			<div><span>Para el pastor (90 %)</span><b>{eur(b.diez.pas)}</b></div>
-		</div>
-	</section>
-{/if}
-{#if c}
-	<section class="card">
-		<div class="shead"><h2>Asentado el {cuando(c.en)}</h2></div>
-		<div class="lb-firmas2"><FirmaPuesta f={c.fir.rec} titulo={N.ROLES.rec} /><FirmaPuesta f={c.fir.pas} titulo={N.ROLES.pas} /></div>
-		<p class="nota" style="margin:12px 0 0">{plural(b.n, 'apunte', 'apuntes')}{b.sinTique ? ', ' + plural(b.sinTique, 'gasto sin tique', 'gastos sin tique') : ''}. El libro quedó cerrado hasta el {+finMes(mes).slice(8)} de {nm}.</p>
-		<button class="btn full lb-ico" id="bimp" style="margin-top:12px" onclick={() => imprimir(docBalance)}>{@html IC.imprimir}Imprimir el balance</button>
-	</section>
-	{#if hasta === finMes(mes)}
-		<button class="lnk lb-pie lb-gris" id="breab" onclick={() => ((motivo = errorReabrir = ''), (reabriendo = true))}>Reabrir {nm}</button>
-	{:else}
-		<p class="nota" style="text-align:center;margin:0">Para reabrir {nm} hay que reabrir antes los meses posteriores.</p>
-	{/if}
-{:else}
-	<section class="card">
-		<div class="shead"><h2>Antes de asentarlo</h2></div>
-		<div class="lb-mes" style="margin:0">
-			<div><span>Apuntes del mes</span><b>{b.n}</b></div>
-			<div><span>Sin la firma del recaudador local</span><b>{b.sinRec}</b></div>
-			<div><span>Sin la firma del pastor</span><b>{b.sinPas}</b></div>
-			<div><span>Gastos sin tique</span><b>{b.sinTique}</b></div>
-			<div><span>Último arqueo</span><b>{ua ? fechaCorta(ua.en.slice(0, 10)) + ' · ' + (ua.dif === 0 ? 'cuadra' : (ua.dif > 0 ? 'sobran ' : 'faltan ') + eur(Math.abs(ua.dif))) : 'ninguno'}</b></div>
-		</div>
-	</section>
-	{#if !b.n}
-		<p class="vacio">No hay apuntes en {nm}.</p>
-	{:else if !fin}
-		<p class="nota" style="text-align:center;margin:0">{cap(nm)} aún no ha terminado. El balance se asienta cuando acabe el mes, con las dos firmas.</p>
-	{:else if antes.length}
-		<section class="card lb-form">
-			<p class="lb-avisos" style="margin:0">Antes hay que asentar el balance de {MESES[antes[0] - 1]}: los meses se asientan en orden.</p>
-			<button class="btn pri full" id="bantes" onclick={() => (mes = antes[0])}>Ir al balance de {MESES[antes[0] - 1]}</button>
-		</section>
-	{:else}
-		<form class="card lb-form" id="bform" novalidate {@attach alIntro(firmar)}>
-			<div>
-				<h2>Asentar el balance de {nm}</h2>
-				<p class="nota" style="margin:4px 0 0">Hacen falta las dos firmas, dibujadas con el dedo o con el lápiz. Pueden firmar los dos ahora o cada uno en su momento. Con la segunda, el balance queda asentado, el libro cerrado hasta el {+finMes(mes).slice(8)} de {nm} y sus apuntes firmados por los dos.</p>
+<div class="pg mitad">
+	<div class="pg-top">
+		<Cab titulo="Balance del mes" dentro />
+		{#if conDatos.length}
+			<div class="seg" role="group" aria-label="Mes">
+				{#each conDatos as k (k)}<button data-bmes={k} aria-pressed={k === mes} onclick={() => ((mes = k), (error = ''))}>{cap(MESES[k - 1])}{N.cierreDe(B.cier, B.anio, k) ? ' ✓' : ''}</button>{/each}
 			</div>
-			{#if pend && !vale}
-				<p class="lb-avisos" style="margin:0">Las cifras de {nm} han cambiado desde que se firmó el {cuando((pend.fir.rec || pend.fir.pas).en)}: hay que firmar de nuevo.</p>
+		{/if}
+	</div>
+	<div class="pg-main">
+		<section class="card">
+			<div class="shead lb-entre">
+				<h2>{cap(nm)} de {B.anio}</h2>
+				{#if c}<span class="pill p-ok">Asentado</span>{:else if !fin}<span class="pill p-re">Mes en curso</span>{:else if puesta.rec || puesta.pas}<span class="pill p-fp">Falta una firma</span>{:else}<span class="pill p-fp">Por asentar</span>{/if}
+			</div>
+			<div class="lb-mes lb-bal">{@render filasBalance()}</div>
+			<p class="nota" style="margin:0">
+				De esa caja, {eur(b.fondoLocal)} son fondo local y {eur(b.pendiente)} estaban pendientes de entregar.{b.entNac ? ' Además entraron ' + eur(b.entNac) + ' directamente en la nacional, por TPV, Bizum o transferencia.' : ''}
+			</p>
+		</section>
+		{#if b.diez.imp}
+			<section class="card">
+				<div class="shead"><h2>Diezmos del mes</h2></div>
+				<div class="lb-mes" style="margin:0">
+					<div><span>Recibido</span><b>{eur(b.diez.imp)}</b></div>
+					<div><span>Diezmo de diezmos (10 %)</span><b>{eur(b.diez.dd)}</b></div>
+					<div><span>Para el pastor (90 %)</span><b>{eur(b.diez.pas)}</b></div>
+				</div>
+			</section>
+		{/if}
+	</div>
+	<!-- Si está asentado, sus firmas; si no, lo que falta y dónde se firma. -->
+	<div class="pg-side">
+		{#if c}
+			<section class="card">
+				<div class="shead"><h2>Asentado el {cuando(c.en)}</h2></div>
+				<div class="lb-firmas2"><FirmaPuesta f={c.fir.rec} titulo={N.ROLES.rec} /><FirmaPuesta f={c.fir.pas} titulo={N.ROLES.pas} /></div>
+				<p class="nota" style="margin:12px 0 0">{plural(b.n, 'apunte', 'apuntes')}{b.sinTique ? ', ' + plural(b.sinTique, 'gasto sin tique', 'gastos sin tique') : ''}. El libro quedó cerrado hasta el {+finMes(mes).slice(8)} de {nm}.</p>
+				<button class="btn full lb-ico" id="bimp" style="margin-top:12px" onclick={() => imprimir(docBalance)}>{@html IC.imprimir}Imprimir el balance</button>
+			</section>
+			{#if hasta === finMes(mes)}
+				<button class="lnk lb-pie lb-gris" id="breab" onclick={() => ((motivo = errorReabrir = ''), (reabriendo = true))}>Reabrir {nm}</button>
+			{:else}
+				<p class="nota" style="text-align:center;margin:0">Para reabrir {nm} hay que reabrir antes los meses posteriores.</p>
 			{/if}
-			{#key mes}{@render firmante('rec')}{@render firmante('pas')}{/key}
-			<p class="err" id="berr" role="alert">{error}</p>
-			<button type="button" class="btn pri full" id="bg" disabled={ocupado} onclick={firmar}>Firmar el balance</button>
-		</form>
-	{/if}
-{/if}
+		{:else}
+			<section class="card">
+				<div class="shead"><h2>Antes de asentarlo</h2></div>
+				<div class="lb-mes" style="margin:0">
+					<div><span>Apuntes del mes</span><b>{b.n}</b></div>
+					<div><span>Sin la firma del recaudador local</span><b>{b.sinRec}</b></div>
+					<div><span>Sin la firma del pastor</span><b>{b.sinPas}</b></div>
+					<div><span>Gastos sin tique</span><b>{b.sinTique}</b></div>
+					<div><span>Último arqueo</span><b>{ua ? fechaCorta(ua.en.slice(0, 10)) + ' · ' + (ua.dif === 0 ? 'cuadra' : (ua.dif > 0 ? 'sobran ' : 'faltan ') + eur(Math.abs(ua.dif))) : 'ninguno'}</b></div>
+				</div>
+			</section>
+			{#if !b.n}
+				<p class="vacio">No hay apuntes en {nm}.</p>
+			{:else if !fin}
+				<p class="nota" style="text-align:center;margin:0">{cap(nm)} aún no ha terminado. El balance se asienta cuando acabe el mes, con las dos firmas.</p>
+			{:else if antes.length}
+				<section class="card lb-form">
+					<p class="lb-avisos" style="margin:0">Antes hay que asentar el balance de {MESES[antes[0] - 1]}: los meses se asientan en orden.</p>
+					<button class="btn pri full" id="bantes" onclick={() => (mes = antes[0])}>Ir al balance de {MESES[antes[0] - 1]}</button>
+				</section>
+			{:else}
+				<form class="card lb-form" id="bform" novalidate {@attach alIntro(firmar)}>
+					<div>
+						<h2>Asentar el balance de {nm}</h2>
+						<p class="nota" style="margin:4px 0 0">Hacen falta las dos firmas, dibujadas con el dedo o con el lápiz. Pueden firmar los dos ahora o cada uno en su momento. Con la segunda, el balance queda asentado, el libro cerrado hasta el {+finMes(mes).slice(8)} de {nm} y sus apuntes firmados por los dos.</p>
+					</div>
+					{#if pend && !vale}
+						<p class="lb-avisos" style="margin:0">Las cifras de {nm} han cambiado desde que se firmó el {cuando((pend.fir.rec || pend.fir.pas).en)}: hay que firmar de nuevo.</p>
+					{/if}
+					{#key mes}{@render firmante('rec')}{@render firmante('pas')}{/key}
+					<p class="err" id="berr" role="alert">{error}</p>
+					<button type="button" class="btn pri full" id="bg" disabled={ocupado} onclick={firmar}>Firmar el balance</button>
+				</form>
+			{/if}
+		{/if}
+	</div>
+</div>
 
 {#if reabriendo}
 	<Hoja alCerrar={() => (reabriendo = false)}>

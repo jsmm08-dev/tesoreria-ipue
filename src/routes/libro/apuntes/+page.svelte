@@ -1,9 +1,12 @@
-<!-- El libro: todos los apuntes, con búsqueda y filtros. Desde aquí se firman varios a la vez, se imprimen recibos y se descarga. -->
+<!-- El libro: todos los apuntes, con búsqueda y filtros. Desde aquí se firman varios a la vez, se imprimen recibos y se descarga.
+     Con sitio, los apuntes van en una tabla y los filtros en una sola barra. -->
 <script>
 	import { bajarCSV } from '#lib/comun/descargas.js';
 	import { IC } from '#lib/comun/iconos.js';
+	import { pantalla } from '#lib/comun/pantalla.svelte.js';
 	import { toast } from '#lib/comun/ui.svelte.js';
 	import Cab from '#lib/libro/Cab.svelte';
+	import CabFilas from '#lib/libro/CabFilas.svelte';
 	import Fila from '#lib/libro/Fila.svelte';
 	import { MESES, cap, eur, fechaLarga, plural } from '#lib/libro/formato.js';
 	import HojaFirmar from '#lib/libro/HojaFirmar.svelte';
@@ -72,10 +75,12 @@
 {#snippet docRecibos()}{#each paraImprimir as m (m.id)}<Recibo {m} />{/each}{/snippet}
 
 <Cab titulo="El libro" dentro />
-<div class="buscar">{@html IC.lupa}<input class="in" id="lq" type="search" placeholder="Buscar concepto, nombre o importe" aria-label="Buscar" value={f.q} oninput={buscar} /></div>
-<div class="seg" role="group" aria-label="Mes">
-	<button data-mes="0" aria-pressed={!f.mes} onclick={() => pon('mes', 0)}>Todo el año</button>
-	{#each meses as k (k)}<button data-mes={k} aria-pressed={+f.mes === k} onclick={() => pon('mes', k)}>{cap(MESES[k - 1])}</button>{/each}
+<div class="filtros">
+	<div class="buscar">{@html IC.lupa}<input class="in" id="lq" type="search" placeholder="Buscar concepto, nombre o importe" aria-label="Buscar" value={f.q} oninput={buscar} /></div>
+	<div class="seg" role="group" aria-label="Mes">
+		<button data-mes="0" aria-pressed={!f.mes} onclick={() => pon('mes', 0)}>Todo el año</button>
+		{#each meses as k (k)}<button data-mes={k} aria-pressed={+f.mes === k} onclick={() => pon('mes', k)}>{cap(MESES[k - 1])}</button>{/each}
+	</div>
 </div>
 <div class="fchips">
 	{@render chip('cta', '', 'Todas las cuentas')}{@render chip('cta', 'caja', 'Caja')}{@render chip('cta', 'nac', 'En la nacional')}<span class="sep"></span>
@@ -86,15 +91,20 @@
 	<div class="kp">
 		<div><b>{eur(t.ent, true)}</b><span>Entradas</span></div>
 		<div><b>{eur(-t.sal, true)}</b><span>Gastos y entregas</span></div>
+		{#if pantalla.media}
+			<div><b>{eur(t.ent - t.sal, true)}</b><span>Resultado</span></div>
+			<div><b>{t.n}</b><span>{t.n === 1 ? 'apunte' : 'apuntes'} con estos filtros</span></div>
+		{/if}
 	</div>
 	{#if f.firma && R.length}
 		<button class="btn pri full" id="lfirmar" onclick={() => (firmando = true)}>Firmar {R.length === 1 ? 'este apunte' : 'estos ' + R.length + ' apuntes'}</button>
 	{/if}
-	<section class="card">
+	<section class="card lista t-apuntes">
 		{#if R.length}
 			<p class="nota" style="margin:0">{plural(t.n, 'apunte', 'apuntes')}</p>
+			<CabFilas />
 			{#each filas as x (x.k)}
-				{#if x.m}<Fila m={x.m} />{:else}<p class="sec">{x.dia}</p>{/if}
+				{#if x.m}<Fila m={x.m} />{:else}<p class="sec dia">{x.dia}</p>{/if}
 			{/each}
 		{:else}
 			<p class="vacio">{f.firma ? 'No hay apuntes sin tu firma.' : 'No hay apuntes con esos filtros.'}</p>

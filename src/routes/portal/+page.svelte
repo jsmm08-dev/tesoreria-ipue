@@ -13,7 +13,7 @@
 
 <Saludo />
 <h2>¿Qué vas a hacer?</h2>
-<div class="metodos">
+<div class="metodos par">
 	<button class="opt lb-opt" data-ir="envios" onclick={() => entrar('envios')}>
 		{@html IC.envios}
 		<div><b>Envíos al fondo nacional</b><span>Declarar un ingreso de cajero, TPV o Bizum</span></div>

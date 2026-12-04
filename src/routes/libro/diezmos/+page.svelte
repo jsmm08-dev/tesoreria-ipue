@@ -59,67 +59,77 @@
 	}
 </script>
 
-<Cab titulo="Diezmos" dentro />
-<form class="card lb-form" id="dform" novalidate {@attach alIntro(guardar, () => (error = ''))}>
-	<p class="nota" style="margin:0">Van aparte del libro, como en el Excel: no cuentan en la caja y no llevan nombres.</p>
-	<div class="grid2">
-		<div><label class="lbl" for="df">Fecha</label><Fecha id="df" bind:value={d.f} /></div>
-		<div>
-			<label class="lbl" for="di">Importe</label>
-			<input class="in" id="di" inputmode="decimal" placeholder="0,00" autocomplete="off" bind:value={d.imp} aria-invalid={revisado && importeMalo(d.imp) ? 'true' : undefined} />
-		</div>
+<div class="pg">
+	<div class="pg-top"><Cab titulo="Diezmos" dentro /></div>
+	<!-- Apuntar un diezmo: en el móvil va lo primero; con sitio, a la derecha, y el año a la izquierda. -->
+	<div class="pg-side">
+		<form class="card lb-form" id="dform" novalidate {@attach alIntro(guardar, () => (error = ''))}>
+			<p class="nota" style="margin:0">Van aparte del libro, como en el Excel: no cuentan en la caja y no llevan nombres.</p>
+			<div class="grid2">
+				<div><label class="lbl" for="df">Fecha</label><Fecha id="df" bind:value={d.f} /></div>
+				<div>
+					<label class="lbl" for="di">Importe</label>
+					<input class="in" id="di" inputmode="decimal" placeholder="0,00" autocomplete="off" bind:value={d.imp} aria-invalid={revisado && importeMalo(d.imp) ? 'true' : undefined} />
+				</div>
+			</div>
+			<div>
+				<span class="lbl">Cómo entra</span>
+				<div class="fchips" role="group" aria-label="Vía">
+					{#each ['ef', 'tpv', 'biz', 'tr'] as v (v)}<button type="button" class="fchip" data-via={v} aria-pressed={d.via === v} onclick={() => (d.via = v)}>{N.VIAS[v]}</button>{/each}
+				</div>
+			</div>
+			<div class="lb-dos" style="margin:0">
+				<div><b id="ddd">{eur(partes.dd)}</b><span>Diezmo de diezmos (10 %)</span></div>
+				<div><b id="dpa">{eur(partes.pas)}</b><span>Para el pastor (90 %)</span></div>
+			</div>
+			<p class="err" id="derr" role="alert">{error}</p>
+			<button type="button" class="btn pri full" id="dg" disabled={ocupado} onclick={guardar}>Guardar el diezmo</button>
+		</form>
 	</div>
-	<div>
-		<span class="lbl">Cómo entra</span>
-		<div class="fchips" role="group" aria-label="Vía">
-			{#each ['ef', 'tpv', 'biz', 'tr'] as v (v)}<button type="button" class="fchip" data-via={v} aria-pressed={d.via === v} onclick={() => (d.via = v)}>{N.VIAS[v]}</button>{/each}
-		</div>
+	<div class="pg-main">
+		<section class="card">
+			<div class="shead"><h2>Diezmos de {B.anio}</h2></div>
+			<div class="lb-mes lb-anio">
+				<div><span>Recibido</span><b>{eur(R.total.imp)}</b></div>
+				<div><span>Diezmo de diezmos (10 %)</span><b>{eur(R.total.dd)}</b></div>
+				<div><span>Para el pastor (90 %)</span><b>{eur(R.total.pas)}</b></div>
+			</div>
+			{#if conDatos.length}
+				<div class="mini" role="img" aria-label="Diezmos por meses" style="margin-top:14px">
+					{#each R.meses as m, i (i)}
+						<div title="{cap(MESES[i])}: {eur(m.imp)}"><i class="on" style:height="{m.imp ? Math.max(4, Math.round((40 * m.imp) / mx)) : 2}px"></i><small>{MES3[i]}</small></div>
+					{/each}
+				</div>
+				<table class="lb-tabla" style="margin-top:12px">
+					<thead><tr><th>Mes</th><th>Recibido</th><th>10 %</th><th>90 %</th></tr></thead>
+					<tbody>
+						{#each conDatos as i (i)}<tr><td>{cap(MESES[i])}</td><td>{eur(R.meses[i].imp)}</td><td>{eur(R.meses[i].dd)}</td><td>{eur(R.meses[i].pas)}</td></tr>{/each}
+					</tbody>
+				</table>
+			{:else}
+				<p class="vacio">Todavía no hay diezmos apuntados.</p>
+			{/if}
+		</section>
+		{#if lista.length}
+			<section class="card lista t-diezmos">
+				<div class="shead"><h2>Apuntados</h2></div>
+				<div class="thead" aria-hidden="true"><span></span><span>Fecha</span><span class="n">10 %</span><span class="n">90 %</span><span class="n">Recibido</span></div>
+				{#each todos ? lista : lista.slice(0, 12) as x (x.id)}
+					<button class="envio lb-fila ft" data-dz={x.id} onclick={() => abrir(x.id)}>
+						<span class="mi {x.via}" aria-hidden="true">{MI[x.via]}</span>
+						<span class="tx"><b>{cap(fechaLarga(x.f))}</b><small>10 %: {eur(x.dd)} · 90 %: {eur(x.pas)}</small></span>
+						<span class="col n">{eur(x.dd)}</span>
+						<span class="col n">{eur(x.pas)}</span>
+						<span class="im"><b>{eur(x.imp)}</b></span>
+					</button>
+				{/each}
+				{#if !todos && lista.length > 12}<button class="lnk" id="dmas" onclick={() => (todos = true)}>Ver los {lista.length}</button>{/if}
+			</section>
+		{/if}
 	</div>
-	<div class="lb-dos" style="margin:0">
-		<div><b id="ddd">{eur(partes.dd)}</b><span>Diezmo de diezmos (10 %)</span></div>
-		<div><b id="dpa">{eur(partes.pas)}</b><span>Para el pastor (90 %)</span></div>
-	</div>
-	<p class="err" id="derr" role="alert">{error}</p>
-	<button type="button" class="btn pri full" id="dg" disabled={ocupado} onclick={guardar}>Guardar el diezmo</button>
-</form>
-<section class="card">
-	<div class="shead"><h2>Diezmos de {B.anio}</h2></div>
-	<div class="lb-mes lb-anio">
-		<div><span>Recibido</span><b>{eur(R.total.imp)}</b></div>
-		<div><span>Diezmo de diezmos (10 %)</span><b>{eur(R.total.dd)}</b></div>
-		<div><span>Para el pastor (90 %)</span><b>{eur(R.total.pas)}</b></div>
-	</div>
-	{#if conDatos.length}
-		<div class="mini" role="img" aria-label="Diezmos por meses" style="margin-top:14px">
-			{#each R.meses as m, i (i)}
-				<div title="{cap(MESES[i])}: {eur(m.imp)}"><i class="on" style:height="{m.imp ? Math.max(4, Math.round((40 * m.imp) / mx)) : 2}px"></i><small>{MES3[i]}</small></div>
-			{/each}
-		</div>
-		<table class="lb-tabla" style="margin-top:12px">
-			<thead><tr><th>Mes</th><th>Recibido</th><th>10 %</th><th>90 %</th></tr></thead>
-			<tbody>
-				{#each conDatos as i (i)}<tr><td>{cap(MESES[i])}</td><td>{eur(R.meses[i].imp)}</td><td>{eur(R.meses[i].dd)}</td><td>{eur(R.meses[i].pas)}</td></tr>{/each}
-			</tbody>
-		</table>
-	{:else}
-		<p class="vacio">Todavía no hay diezmos apuntados.</p>
-	{/if}
-</section>
-{#if lista.length}
-	<section class="card">
-		<div class="shead"><h2>Apuntados</h2></div>
-		{#each todos ? lista : lista.slice(0, 12) as x (x.id)}
-			<button class="envio lb-fila" data-dz={x.id} onclick={() => abrir(x.id)}>
-				<span class="mi {x.via}" aria-hidden="true">{MI[x.via]}</span>
-				<span class="tx"><b>{cap(fechaLarga(x.f))}</b><small>10 %: {eur(x.dd)} · 90 %: {eur(x.pas)}</small></span>
-				<span class="im"><b>{eur(x.imp)}</b></span>
-			</button>
-		{/each}
-		{#if !todos && lista.length > 12}<button class="lnk" id="dmas" onclick={() => (todos = true)}>Ver los {lista.length}</button>{/if}
-	</section>
-{/if}
+</div>
 {#if visto}
-	<Hoja alCerrar={() => (viendo = '')}>
+	<Hoja lado alCerrar={() => (viendo = '')}>
 		<p class="sec" style="margin-top:0">Diezmo</p>
 		<h2 class="lb-h">{cap(fechaLarga(visto.f))} de {visto.f.slice(0, 4)}</h2>
 		<div class="cifra" style="margin:6px 0 12px">{eur(visto.imp)}</div>

@@ -11,6 +11,15 @@ export const IC = {
 	luna: L20 + '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
 	casa: L20 + '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
 	salir: L20 + '<path d="M15 12H4M8 8l-4 4 4 4M13 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6"/></svg>',
+	// Barra lateral (pantallas anchas)
+	plegar: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+	inicio: L18 + '<rect x="3" y="3" width="7.5" height="9" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1.6"/><rect x="13.5" y="12" width="7.5" height="9" rx="1.6"/><rect x="3" y="15.5" width="7.5" height="5.5" rx="1.6"/></svg>',
+	culto: L18 + '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+	lista: L18 + '<path d="M8.5 6H21M8.5 12H21M8.5 18H21M3.6 6h.01M3.6 12h.01M3.6 18h.01"/></svg>',
+	enviar: L18 + '<path d="M21.5 2.5 10.5 13.5M21.5 2.5l-7 19-4-8-8-4z"/></svg>',
+	recibos: L18 + '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+	chat: L18 + '<path d="M21 11.8a8.2 8.2 0 0 1-12.1 7.2L4 20.5l1.4-4.6A8.2 8.2 0 1 1 21 11.8z"/></svg>',
+	nuevo: L18 + '<path d="M12 5v14M5 12h14"/></svg>',
 	// Entrada
 	usuario: L18 + '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
 	candado: L18 + '<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',

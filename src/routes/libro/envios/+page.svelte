@@ -83,11 +83,13 @@
 <p class="nota" style="margin:0">Lo que sale de la caja por el cajero y lo que entra por TPV o Bizum es lo mismo que se declara a Recaudación. Desde aquí se declara con el desglose ya puesto: solo falta la foto del justificante.</p>
 
 <h2 style="margin:6px 0 0">Por declarar</h2>
-{#each pendientes as g (g.clave)}
-	{@render tarjeta(g)}
-{:else}
-	<section class="card"><p class="vacio" style="margin:0">No hay nada por declarar. Lo que se entregue por el cajero o se cobre por TPV o Bizum aparecerá aquí.</p></section>
-{/each}
+<div class="rj r2" class:r3={pendientes.length > 2}>
+	{#each pendientes as g (g.clave)}
+		{@render tarjeta(g)}
+	{:else}
+		<section class="card todo"><p class="vacio" style="margin:0">No hay nada por declarar. Lo que se entregue por el cajero o se cobre por TPV o Bizum aparecerá aquí.</p></section>
+	{/each}
+</div>
 {#if antiguos.length}
 	<section class="card lb-form" id="lantiguos">
 		<p class="nota" style="margin:0">Además, {antiguos.length === 1 ? 'hay un ingreso' : 'hay ' + antiguos.length + ' ingresos'} de meses ya asentados sin declarar ({eur(antiguos.reduce((t, g) => t + g.total, 0))}).</p>
@@ -96,10 +98,12 @@
 			<button class="btn" id="lyatodos" disabled={ocupado} onclick={marcarAntiguos}>Ya están declarados</button>
 		</div>
 	</section>
-	{#if verAntiguos}{#each antiguos as g (g.clave)}{@render tarjeta(g)}{/each}{/if}
+	{#if verAntiguos}<div class="rj r2" class:r3={antiguos.length > 2}>{#each antiguos as g (g.clave)}{@render tarjeta(g)}{/each}</div>{/if}
 {/if}
 
+<div class="rj r2 alto">
 {#if sinAnotar.length}
+	<div class="rj">
 	<h2 style="margin:6px 0 0">Envíos de cajero que no están en el libro</h2>
 	<section class="card" id="lsinanotar">
 		<p class="nota" style="margin:0 0 6px">Se declararon en Envíos, pero el libro no tiene su entrega: ese efectivo salió de la caja.</p>
@@ -112,9 +116,11 @@
 			</button>
 		{/each}
 	</section>
+	</div>
 {/if}
 
 {#if hechos.length}
+	<div class="rj">
 	<h2 style="margin:6px 0 0">Declarado</h2>
 	<section class="card" id="ldeclarado">
 		{#each hechos.slice(0, todos ? 200 : 6) as g (g.clave)}
@@ -125,7 +131,9 @@
 		{/each}
 		{#if hechos.length > 6 && !todos}<button class="lnk" id="lvertodos" onclick={() => (todos = true)}>Ver los {hechos.length}</button>{/if}
 	</section>
+	</div>
 {/if}
+</div>
 
 {#if ya}<YaDeclarado g={ya} envios={historial || []} alCerrar={() => (ya = null)} />{/if}
 {#if anotando}

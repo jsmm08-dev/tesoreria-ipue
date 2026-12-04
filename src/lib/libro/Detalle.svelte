@@ -112,7 +112,7 @@
 {#snippet docRecibo()}<Recibo {m} />{/snippet}
 
 {#if m}
-	<Hoja {alCerrar}>
+	<Hoja lado {alCerrar}>
 		<div id="hcont">
 			{#if modo === 'editar'}
 				<h2 class="lb-h">Corregir el apunte n.º {m.n || ''}</h2>
