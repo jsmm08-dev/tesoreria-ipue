@@ -58,7 +58,9 @@ npm run vista-previa   # la web entera en un solo archivo, siempre de prueba: pr
 
 ## Publicar
 
-`.github/workflows/publicar.yml` pasa las pruebas y compila en cada cambio de cualquier rama. En `main`, además, publica `build/` en GitHub Pages. Para eso, en el repositorio, **Settings → Pages → Build and deployment → Source** tiene que ser **GitHub Actions** (antes era «Deploy from a branch», cuando la web no se compilaba).
+`.github/workflows/publicar.yml` pasa las pruebas y compila en cada cambio de cualquier rama. En `main`, además, publica `build/` en GitHub Pages. Para eso, en el repositorio, **Settings → Pages → Build and deployment → Source** es **GitHub Actions** desde el 4 de diciembre de 2026 (antes era «Deploy from a branch», cuando la web no se compilaba).
+
+**Marcha atrás.** Si la web publicada diera un problema, en la pestaña **Actions** → «Volver a la web anterior» → **Run workflow** se vuelve a publicar, en un minuto, la web anterior al paso a Svelte (la del 1 de diciembre de 2026). No toca el código. Para volver a la actual: **Actions** → «Publicar» → **Run workflow**, en `main`.
 
 ## Seguridad
 
