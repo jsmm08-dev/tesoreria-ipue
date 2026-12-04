@@ -1,0 +1,31 @@
+{
+  "name": "tesoreria-ipue",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "recaudacion.ipue.app · Formulario Digital Envíos y Libro diario de las congregaciones de la IPUE. Web estática en Svelte 5 y SvelteKit 3.",
+  "engines": {
+    "node": ">=22.17"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "prepare": "svelte-kit sync || echo ''",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "vista-previa": "vite build --mode previa && node herramientas/vista-previa.mjs",
+    "vendor": "node herramientas/actualizar-vendor.mjs"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.5.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "svelte": "^5.60.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

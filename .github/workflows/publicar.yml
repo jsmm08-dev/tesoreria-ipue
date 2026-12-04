@@ -1,0 +1,54 @@
+# Compila la web y la publica en GitHub Pages (recaudacion.ipue.app).
+#  · En cualquier rama: pasa las pruebas y compila, para saber que está sana. No publica nada.
+#  · En main: además publica lo compilado (carpeta build/).
+# Para que publique, en Settings → Pages → «Build and deployment», la fuente tiene que ser «GitHub Actions».
+name: Publicar
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar lo necesario para compilar
+        run: npm ci
+      - name: Las librerías propias no han cambiado
+        run: node herramientas/actualizar-vendor.mjs verificar
+      - name: Pruebas de las reglas
+        run: npm test
+      - name: Compilar
+        run: npm run build
+      - name: Guardar lo compilado para publicarlo
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    needs: compilar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@v4

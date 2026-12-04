@@ -1,4 +1,4 @@
-# Librerías propias (vendor/): comprueba que no han cambiado y avisa de versiones nuevas.
+# Librerías propias (static/vendor/): comprueba que no han cambiado y avisa de versiones nuevas.
 name: Librerías
 
 on:
@@ -6,7 +6,7 @@ on:
     - cron: '17 6 * * 1'        # cada lunes por la mañana
   workflow_dispatch:
   push:
-    paths: ['vendor/**', 'app.js', 'herramientas/**', '.github/workflows/librerias.yml']
+    paths: ['static/vendor/**', 'src/lib/vendor.js', 'herramientas/**', '.github/workflows/librerias.yml']
 
 permissions:
   contents: read
@@ -19,8 +19,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Los archivos coinciden con vendor/versiones.json
+          node-version: 22
+      - name: Los archivos coinciden con static/vendor/versiones.json
         run: node herramientas/actualizar-vendor.mjs verificar
       - name: ¿Hay versiones nuevas?
         id: comprobar
@@ -31,7 +31,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           titulo="$(head -1 resumen.md)"
-          gh label create librerias --color 1f7ad6 --description "Versiones nuevas de vendor/" 2>/dev/null || true
+          gh label create librerias --color 1f7ad6 --description "Versiones nuevas de static/vendor/" 2>/dev/null || true
           if ! gh issue list --state open --label librerias --json title -q '.[].title' | grep -qxF "$titulo"; then
             gh issue create --title "$titulo" --body-file resumen.md --label librerias
           fi

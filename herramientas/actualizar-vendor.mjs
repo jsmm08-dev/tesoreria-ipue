@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
- * Librerías propias de recaudacion.ipue.app (carpeta vendor/).
+ * Librerías propias de recaudacion.ipue.app (carpeta static/vendor/, que se publica como vendor/).
  *
  * La web no carga código de otros servidores: el lector de justificantes (Tesseract), sus datos en
  * español y la tipografía se sirven desde el propio dominio. Este programa los descarga del registro
  * oficial de npm, comprueba que son los publicados (huella sha512 del registro) y anota en
- * vendor/versiones.json la huella sha256 de cada archivo.
+ * static/vendor/versiones.json la huella sha256 de cada archivo.
+ * (Svelte, SvelteKit y Vite son otra cosa: se usan para compilar, van en package.json y los lleva npm.)
  *
- *   node herramientas/actualizar-vendor.mjs verificar          Comprueba que los archivos de vendor/ no han cambiado.
+ *   node herramientas/actualizar-vendor.mjs verificar          Comprueba que los archivos de static/vendor/ no han cambiado.
  *   node herramientas/actualizar-vendor.mjs comprobar          Dice si hay versiones nuevas (no cambia nada).
  *   node herramientas/actualizar-vendor.mjs instalar           Instala la última versión compatible (misma versión principal).
  *   node herramientas/actualizar-vendor.mjs instalar tesseract.js@5.1.1 tesseract.js-core@5.1.1
@@ -15,7 +16,7 @@
  *
  * Una versión principal nueva (por ejemplo, de 5.x a 6.x) nunca se instala sola: «comprobar» la anuncia
  * y hay que pedirla expresamente, porque puede cambiar el funcionamiento del lector.
- * Necesita Node 18 o posterior y ninguna dependencia.
+ * Necesita Node 18 o posterior y ninguna dependencia. También se llama con «npm run vendor -- <orden>».
  */
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
@@ -24,7 +25,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const VENDOR = join(RAIZ, 'vendor');
+const ESTATICO = join(RAIZ, 'static');   // lo que se publica tal cual; en versiones.json las carpetas van como se sirven (vendor/…)
+const VENDOR = join(ESTATICO, 'vendor');
 const MANIFIESTO = join(VENDOR, 'versiones.json');
 
 const PESOS = ['300', '400', '600', '700'];
@@ -99,14 +101,14 @@ async function instalar(nombre, version) {
   return { version, uso: def.uso, carpeta: `vendor/${def.carpeta}/${version}/`, licencia: meta.license || '', integridadNpm: integ, archivos };
 }
 
-// Lo que dependen de las versiones: las rutas que usa app.js y la hoja de estilos de la tipografía.
+// Lo que depende de las versiones: las rutas que usa el lector (src/lib/vendor.js) y la hoja de estilos de la tipografía.
 function enlazar(m) {
-  const app = join(RAIZ, 'app.js');
+  const app = join(RAIZ, 'src', 'lib', 'vendor.js');
   const sri = 'sha384-' + sha('sha384', readFileSync(join(VENDOR, 'tesseract', m['tesseract.js'].version, 'tesseract.min.js')), 'base64');
-  const linea = `var VENDOR = { tesseract: '${m['tesseract.js'].version}', core: '${m['tesseract.js-core'].version}', datos: '${m['@tesseract.js-data/spa'].version}/4.0.0_best_int', sri: '${sri}' };`;
+  const linea = `export const VENDOR = { tesseract: '${m['tesseract.js'].version}', core: '${m['tesseract.js-core'].version}', datos: '${m['@tesseract.js-data/spa'].version}/4.0.0_best_int', sri: '${sri}' };`;
   const txt = readFileSync(app, 'utf8');
-  if (!/^var VENDOR = .*$/m.test(txt)) throw new Error('No encuentro la línea «var VENDOR = …» en app.js');
-  writeFileSync(app, txt.replace(/^var VENDOR = .*$/m, linea));
+  if (!/^export const VENDOR = .*$/m.test(txt)) throw new Error('No encuentro la línea «export const VENDOR = …» en src/lib/vendor.js');
+  writeFileSync(app, txt.replace(/^export const VENDOR = .*$/m, linea));
   const v = m['@fontsource/source-sans-3'].version;
   const rangos = {
     latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',
@@ -120,15 +122,15 @@ function enlazar(m) {
 
 function verificar() {
   const m = leerJSON(MANIFIESTO, null);
-  if (!m) throw new Error('Falta vendor/versiones.json');
+  if (!m) throw new Error('Falta static/vendor/versiones.json');
   const fallos = [];
   for (const [nombre, p] of Object.entries(m.paquetes)) for (const [f, h] of Object.entries(p.archivos)) {
-    const ruta = join(RAIZ, p.carpeta, f);
+    const ruta = join(ESTATICO, p.carpeta, f);
     if (!existsSync(ruta)) fallos.push(`${nombre}: falta ${p.carpeta}${f}`);
     else if (sha('sha256', readFileSync(ruta)) !== h) fallos.push(`${nombre}: ${p.carpeta}${f} ha cambiado`);
   }
   if (fallos.length) { console.error('✕ ' + fallos.join('\n✕ ')); process.exit(1); }
-  console.log(`✓ ${Object.keys(m.paquetes).length} paquetes y sus archivos coinciden con vendor/versiones.json`);
+  console.log(`✓ ${Object.keys(m.paquetes).length} paquetes y sus archivos coinciden con static/vendor/versiones.json`);
 }
 
 async function comprobar(salida) {
@@ -143,7 +145,7 @@ async function comprobar(salida) {
   const hay = nuevas.length > 0 || mayores.length > 0;
   const titulo = nuevas.length ? `Librerías: hay versiones nuevas (${nuevas.join(', ')})` : mayores.length ? `Librerías: versión principal nueva (${mayores.join(', ')}), revisar` : 'Librerías al día';
   const texto = [titulo, '', ...lineas, '',
-    nuevas.length ? 'Versiones compatibles: `node herramientas/actualizar-vendor.mjs instalar`, probar la lectura de un justificante (`?demo`) y publicar.' : '',
+    nuevas.length ? 'Versiones compatibles: `node herramientas/actualizar-vendor.mjs instalar`, `npm run build`, probar la lectura de un justificante (`?demo`) y publicar.' : '',
     mayores.length ? 'Las versiones principales nuevas pueden cambiar cómo funciona el lector: no se instalan solas. Se piden expresamente (por ejemplo `instalar tesseract.js@7.0.0`) y se prueban antes.' : ''].filter(Boolean).join('\n');
   console.log(texto);
   if (salida) writeFileSync(salida, texto + '\n');
@@ -164,7 +166,7 @@ try {
         const min = rango.replace(/^[\^~]/, ''), vs = Object.keys((await registro(nombre)).versions).filter(estable).sort(cmp);
         v = vs.filter(x => x.split('.')[0] === min.split('.')[0] && cmp(x, min) >= 0 && (rango[0] !== '~' || x.split('.')[1] === min.split('.')[1])).pop() || v;
       }
-      if (m.paquetes[nombre]?.version === v && existsSync(join(RAIZ, m.paquetes[nombre].carpeta))) { console.log(`= ${nombre}@${v}`); continue; }
+      if (m.paquetes[nombre]?.version === v && existsSync(join(ESTATICO, m.paquetes[nombre].carpeta))) { console.log(`= ${nombre}@${v}`); continue; }
       m.paquetes[nombre] = await instalar(nombre, v);
       console.log(`✓ ${nombre}@${v}`);
     }

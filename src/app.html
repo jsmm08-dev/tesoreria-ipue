@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+		<meta name="robots" content="noindex" />
+		<meta name="theme-color" content="#eef2f9" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#0a1424" media="(prefers-color-scheme: dark)" />
+		<link rel="stylesheet" href="%sveltekit.assets%/vendor/fuentes.css" />
+		<!-- Tema día / noche: se aplica antes de pintar, para que no parpadee. -->
+		<script src="%sveltekit.assets%/tema.js"></script>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="off">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

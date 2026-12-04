@@ -1,0 +1,18 @@
+node_modules
+
+# Lo que se genera al compilar
+/.svelte-kit
+/build
+/previa
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Entorno
+.env
+.env.*
+!.env.example
+
+# Vite
+vite.config.js.timestamp-*
