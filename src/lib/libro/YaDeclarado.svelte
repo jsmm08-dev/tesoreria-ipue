@@ -39,7 +39,7 @@
 	<p class="nota">Si este ingreso de {eur(g.total)} ya se declaró en Envíos, enlázalo con su envío para que el libro lo sepa.</p>
 	{#if candidatos.length}
 		<p class="sec">Puede ser este envío</p>
-		{#each candidatos as e (e.id)}
+		{#each candidatos as e, i (e.id + ':' + i)}
 			{@const f = fISO(e.fecha)}
 			<button class="envio" data-cand={e.id} disabled={ocupado} onclick={() => marcar(e.id)}>
 				<span class="tx"><b>{e.id}</b><small>{f.getDate()} {MES3[f.getMonth()]} · {e.metodo}{e.metodo === 'Cajero' ? ' · ' + e.tipo : ''}</small></span>

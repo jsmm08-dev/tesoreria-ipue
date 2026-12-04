@@ -201,7 +201,7 @@
 	<section class="card lista t-envios">
 		<div class="shead"><h2>{V.L.length === 1 ? '1 envío' : V.L.length + ' envíos'}</h2>{#if V.L.length}<button class="lnk" id="csv" onclick={csv}>Descargar (CSV)</button>{/if}</div>
 		{#if V.L.length}<CabFilas />{/if}
-		{#each V.filas as x (x.k)}
+		{#each V.filas as x, i (x.k + ':' + i)}
 			{#if x.e}<FilaEnvio e={x.e} />{:else}<div class="mesg"><span>{x.mes}</span><span>{eur(x.total)}</span></div>{/if}
 		{:else}
 			<p class="vacio">No hay envíos {nFil || f.q ? 'con estos filtros' : 'en este periodo'}.</p>

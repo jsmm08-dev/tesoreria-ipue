@@ -40,7 +40,7 @@
 	{#if resueltas.length}
 		<h2 style="margin:22px 0 10px;font-size:19px">Resueltas</h2>
 		<div class="rj r2 alto">
-			{#each resueltas as e (e.id)}
+			{#each resueltas as e, i (e.id + ':' + i)}
 				<Chat a={{ id: e.incidencia.id, envio: e.id, estado: e.incidencia.estado, titulo: 'Incidencia en su envío ' + e.id, hilo: e.incidencia.hilo }} />
 			{/each}
 		</div>

@@ -49,7 +49,7 @@
 	{@const lista = resto ? ver.concat([['Los demás (' + (pares.length - 8) + ')', resto]]) : ver}
 	{@const tope = Math.max(1, ...lista.map((p) => p[1]))}
 	{@const total = pares.reduce((s, p) => s + p[1], 0)}
-	{#each lista as p (p[0])}
+	{#each lista as p, i (i)}
 		<div class="hb"><span>{p[0]}</span><b>{eur(p[1])}<em>{Math.round((100 * p[1]) / total)} %</em></b><div class="t"><i style:width="{Math.max(1, Math.round((100 * p[1]) / tope))}%"></i></div></div>
 	{:else}
 		<p class="vacio">Nada en este periodo.</p>

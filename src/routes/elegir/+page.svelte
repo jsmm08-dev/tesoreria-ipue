@@ -5,7 +5,7 @@
 
 <h1>¿De qué congregación es el ingreso?</h1>
 <div class="metodos par">
-	{#each sesion.u?.cs || [] as c, i (c.cod)}
+	{#each sesion.u?.cs || [] as c, i (i)}
 		<button class="opt" data-i={i} onclick={() => sesion.elegir(c)}>
 			<div><b>{c.nombre}</b><span>{c.cod} · Distrito {c.dist}</span></div>
 		</button>

@@ -99,7 +99,7 @@
 
 		<!-- Declarar y los avisos de Recaudación. En el móvil los avisos van lo primero; con sitio, a la derecha. -->
 		<div class="pg-side">
-			{#each envios.avisos || [] as a (a.id)}
+			{#each envios.avisos || [] as a (a.tipo + ':' + a.id)}
 				{#if a.tipo === 'inc'}<Chat {a} conCaja />{:else}<AvisoMsg {a} />{/if}
 			{/each}
 			<button class="cta" id="nuevo" onclick={() => ir('/envios/nuevo')}>
@@ -144,7 +144,7 @@
 			<section class="card lista t-envios">
 				<div class="shead"><h2>Últimos envíos</h2>{#if R.E.length}<button class="lnk" id="todos" onclick={() => verEnvios('anio')}>Ver todos</button>{/if}</div>
 				<CabFilas />
-				{#each R.E.slice(0, ancha ? 8 : 4) as e (e.id)}
+				{#each R.E.slice(0, ancha ? 8 : 4) as e, i (e.id + ':' + i)}
 					<FilaEnvio {e} />
 				{:else}
 					<p class="vacio">Aún no hay envíos. Cuando declares uno, aparecerá aquí.</p>

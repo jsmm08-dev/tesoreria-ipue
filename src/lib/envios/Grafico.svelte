@@ -42,7 +42,7 @@
 <div class="graf" id="g" bind:clientWidth={ancho}>
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (el detalle de cada columna es un extra; las cifras están en la lista) -->
 	<svg viewBox="0 0 {G.W} {H}" height={H} role="img" aria-label="Importe declarado por {B.length > 13 ? 'día o mes' : 'periodo'} y método" bind:this={svg} onpointermove={ver} onclick={ver} onpointerleave={() => (tip = null)}>
-		{#each G.ejes as e (e.t)}
+		{#each G.ejes as e, i (i)}
 			<line x1={pl} x2={G.W} y1={e.y} y2={e.y} stroke="var(--line)" stroke-width="1" /><text x={pl - 6} y={e.y + 4} text-anchor="end" font-size="11" fill="var(--muted)">{e.t}</text>
 		{/each}
 		{#each G.cols as c, i (i)}

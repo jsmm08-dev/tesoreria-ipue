@@ -71,7 +71,7 @@
 			<div>
 				<label class="lbl" for="tp">Datáfono</label>
 				<select class="in" id="tp" value={datafono} onchange={(ev) => (d.tpv = ev.currentTarget.value)}>
-					{#each datafonos as t (t)}<option>{t}</option>{/each}
+					{#each datafonos as t, i (i)}<option>{t}</option>{/each}
 					<option value="otro">Otro…</option>
 				</select>
 			</div>

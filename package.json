@@ -1,6 +1,6 @@
 {
   "name": "tesoreria-ipue",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "type": "module",
   "description": "recaudacion.ipue.app · Formulario Digital Envíos y Libro diario de las congregaciones de la IPUE. Web estática en Svelte 5 y SvelteKit 3.",

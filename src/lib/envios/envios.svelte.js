@@ -27,12 +27,20 @@ export function cargarHistorial(forzar) {
 	const c = cod();
 	return llamar('misEnvios', cred()).then((r) => (envios.hist = { cod: c, envios: r.envios || [], completo: true }));
 }
+/** Los avisos, sin repetidos (mismo tipo e identificador): cada uno se pinta y se contesta por su identificador. */
+function sinRepetir(lista) {
+	const vistos = new Set();
+	return lista.filter((a) => {
+		const k = a.tipo + ':' + a.id;
+		return vistos.has(k) ? false : (vistos.add(k), true);
+	});
+}
 /** Pide la pantalla de inicio: avisos y últimos envíos. Deja los avisos en `envios.avisos`. */
 export function cargarInicio() {
 	const c = cod();
 	return llamar('inicio', cred()).then((r) => {
 		if (!sesion.dentro || sesion.u.c.cod !== c) return r;
-		envios.avisos = r.avisos || [];
+		envios.avisos = sinRepetir(r.avisos || []);
 		envios.avCod = c;
 		envios.avT = Date.now();
 		return r;

@@ -107,7 +107,7 @@
 	<h2 style="margin:6px 0 0">Envíos de cajero que no están en el libro</h2>
 	<section class="card" id="lsinanotar">
 		<p class="nota" style="margin:0 0 6px">Se declararon en Envíos, pero el libro no tiene su entrega: ese efectivo salió de la caja.</p>
-		{#each sinAnotar as e (e.id)}
+		{#each sinAnotar as e, i (e.id + ':' + i)}
 			{@const f = fISO(e.fecha)}
 			<button class="envio" data-sinanotar={e.id} onclick={() => (anotando = e)}>
 				<span class="mi ef" aria-hidden="true">€</span>
