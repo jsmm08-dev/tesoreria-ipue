@@ -1,5 +1,5 @@
 # Botón de emergencia: vuelve a publicar en recaudacion.ipue.app la web anterior al paso a Svelte
-# (la del 1 de diciembre de 2026, guardada con la etiqueta «web-anterior»), tal como estaba.
+# (la del 1 de diciembre de 2026: su último cambio, 5196fc6), tal como estaba.
 #  · Se lanza a mano: pestaña Actions → «Volver a la web anterior» → Run workflow.
 #  · No toca el código: solo cambia lo que está publicado.
 #  · Para volver a la web actual: Actions → «Publicar» → Run workflow (en main).
@@ -29,7 +29,7 @@ jobs:
       - name: Traer la web anterior
         uses: actions/checkout@v4
         with:
-          ref: web-anterior
+          ref: 5196fc6d11e5f0228a76776b8d65c7c328f32ca5
       - name: Guardarla para publicarla
         uses: actions/upload-pages-artifact@v3
         with:
