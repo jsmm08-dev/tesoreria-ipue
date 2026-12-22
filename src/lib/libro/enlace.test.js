@@ -29,8 +29,8 @@ test('desglose de una entrega: cada concepto en su casilla y lo que no tiene cas
 
 test('desglose de un TPV: lo local va por su destino, el cruce por el aporte, los diezmos en su casilla', () => {
 	const g = E.desglose([{ c: 'OL', dn: 'AC', imp: 10000 }, { c: 'PT', dn: 'AL', imp: 5000 }, { c: 'OL', dn: 'OM', imp: 2500 }, { c: 'SM', dn: 'SM', imp: 1000 }, { c: 'PDM', dn: 'PDM', imp: 700 }, { c: 'DI', imp: 30000 }], cat, 'tpv');
-	assert.deepEqual(g.lin, { AC: 10000, AL: 5000, OM: 2500, SM: 1000, DI: 30000 });
-	assert.deepEqual(g.otros, [{ desc: 'P.D.M.', imp: 700 }]);   // por TPV no hay casillas distritales
+	assert.deepEqual(g.lin, { AC: 10000, AL: 5000, OM: 2500, SM: 1000, PDM: 700, DI: 30000 });   // desde el 22-12-2026, el TPV tiene casillas distritales
+	assert.deepEqual(g.otros, []);
 	assert.deepEqual(g.otrosD, []);
 });
 

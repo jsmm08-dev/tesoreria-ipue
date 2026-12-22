@@ -5,14 +5,14 @@ import { parsear } from './reglas.js';
 
 const rutaVendor = (p) => new URL(asset('vendor/' + p), location.href).href;
 
-/** Reduce una foto a 2.000 px de lado mayor, en JPEG. Lo que no es foto (un PDF) se deja como está. */
+/** Reduce una foto a 1.600 px de lado mayor, en JPEG: se lee igual (el servidor no usa más) y sube y se lee antes. Lo que no es foto (un PDF) se deja como está. */
 export function reducir(file) {
 	return new Promise((res) => {
 		if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return res(file);
 		const url = URL.createObjectURL(file), img = new Image();
 		img.onload = () => {
-			const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
-			if (k === 1 && file.size < 1.5 * 1048576) {
+			const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+			if (k === 1 && file.size < 1048576) {
 				URL.revokeObjectURL(url);
 				return res(file);
 			}
@@ -21,7 +21,7 @@ export function reducir(file) {
 			c.height = Math.round(img.naturalHeight * k);
 			c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
 			URL.revokeObjectURL(url);
-			c.toBlob((b) => res(b ? new File([b], 'justificante.jpg', { type: 'image/jpeg' }) : file), 'image/jpeg', 0.85);
+			c.toBlob((b) => res(b ? new File([b], 'justificante.jpg', { type: 'image/jpeg' }) : file), 'image/jpeg', 0.82);
 		};
 		img.onerror = () => {
 			URL.revokeObjectURL(url);

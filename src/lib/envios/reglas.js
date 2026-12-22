@@ -22,6 +22,12 @@ export function lineasDe(d) {
 	d.otrosD.forEach((o) => num(o.imp) && L.push(['Otros distritales: ' + o.desc, num(o.imp)]));
 	return L;
 }
+/** Las líneas con importe, separadas en lo nacional y lo distrital: { nac: [nombre, importe][], dis: [nombre, importe][] }. */
+export function lineasPorAmbito(d) {
+	const dis = (TIPOS[d.t] && TIPOS[d.t].dis) || [], R = { nac: [], dis: [] };
+	lineasCod(d).forEach((l) => (dis.includes(l[0]) || l[0] === 'OD' ? R.dis : R.nac).push([l[1], l[2]]));
+	return R;
+}
 /** Líneas con importe y su código, como las guarda el servicio: [código, nombre, importe]. */
 export function lineasCod(d) {
 	const L = [];
@@ -59,12 +65,23 @@ export function comprobar(d, c, conf, ahora = new Date()) {
 			: { k: 'no', t: 'El concepto del cajero es ' + lei + ', pero para ' + TIPOS[d.t].n.toLowerCase() + ' debía ser ' + esp + '.' });
 	}
 	if (d.mixto) R.push({ k: 'no', t: 'Ingreso mixto: alquiler o diezmos fueron junto con las ofrendas.' });
-	const fi = new Date(d.leido.fecha || d.fecha), h = (ahora - fi) / 36e5;
+	// Como en el servicio: una fecha leída imposible no cuenta para el plazo; se toma la del ingreso.
+	const lf = d.leido.fecha && fechaVerosimil(d.leido.fecha, d.fecha, ahora) ? d.leido.fecha : '';
+	if (d.leido.fecha && !lf) R.push({ k: 'av', t: 'La fecha del justificante no cuadra con la del ingreso: se toma la del ingreso.' });
+	const fi = new Date(lf || d.fecha), h = (ahora - fi) / 36e5;
 	const fuera = h > conf.plazoHoras || fi.getMonth() !== ahora.getMonth() || fi.getFullYear() !== ahora.getFullYear();
 	R.push(fuera ? { k: 'av', fuera: true, t: 'Fuera de plazo: han pasado ' + Math.floor(h) + ' horas o es de otro mes. Se admite, queda registrado y se avisa a Recaudación.' } : { k: 'ok', t: 'Dentro de plazo.' });
 	return R;
 }
 
+/** ¿Puede ser la fecha de este justificante? A más de 31 días de la fecha del ingreso, o en el futuro, es un error de lectura.
+ *  `f`: «AAAA-MM-DD» o «AAAA-MM-DDTHH:MM»; `ref`: la fecha del ingreso. */
+export function fechaVerosimil(f, ref, ahora = new Date()) {
+	const x = new Date(String(f).length === 10 ? f + 'T12:00' : f), r = new Date(ref);
+	if (isNaN(x)) return false;
+	if (x - ahora > 864e5) return false;
+	return isNaN(r) || Math.abs(x - r) <= 31 * 864e5;
+}
 /** Busca importe, fecha, hora y concepto en el texto leído del recibo. */
 export function parsear(t) {
 	const txt = String(t || '').replace(/\r/g, ''), r = { texto: txt.slice(0, 1500) };

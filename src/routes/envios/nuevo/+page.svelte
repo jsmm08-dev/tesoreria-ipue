@@ -1,4 +1,5 @@
-<!-- Declarar un ingreso: asistente de cuatro pasos y resguardo. La declaración vive en esta pantalla: si se sale, se descarta.
+<!-- Declarar un ingreso: asistente de cuatro pasos y resguardo. Se puede volver a cualquier paso hecho (botón «Atrás», la barra de pasos o,
+     en pantallas anchas, «Tu declaración») sin perder lo escrito. La declaración vive en esta pantalla: si se sale, se descarta.
      Puede venir ya rellena del libro diario (una entrega por el cajero, o lo cobrado por TPV o Bizum): entonces, al enviarla, el libro queda
      enlazado con el envío. Y si se declara aquí un ingreso de cajero, al final se ofrece anotarlo en el libro. -->
 <script>
@@ -31,6 +32,10 @@
 		paso = p;
 		scrollTo(0, 0);
 	}
+	/** Volver a un paso ya hecho (de 0 a 3) para cambiar algo. Lo escrito se conserva; hacia delante se va con «Siguiente». */
+	function irA(i) {
+		if (i >= 0 && i < n - 1) a(ORDEN[i]);
+	}
 	function enviado(r) {
 		resguardo = r;
 		if (d.origen) {
@@ -51,7 +56,11 @@
 		{#if n}
 			<div class="paso">
 				<small>Paso {n} de 4 · {PASOS[n - 1]}</small>
-				<div class="pasos" aria-hidden="true">{#each ORDEN as p, i (p)}<i class:on={i < n}></i>{/each}</div>
+				<div class="pasos">
+					{#each ORDEN as p, i (p)}
+						<button data-paso={i} disabled={i >= n - 1} aria-label={i < n - 1 ? 'Volver al paso ' + (i + 1) + ': ' + PASOS[i] : 'Paso ' + (i + 1) + ': ' + PASOS[i]} onclick={() => irA(i)}><i class:on={i < n}></i></button>
+					{/each}
+				</div>
 			</div>
 		{/if}
 	</div>
@@ -77,5 +86,5 @@
 			</Hecho>
 		{/if}
 	</div>
-	{#if ancha && n}<div class="pg-side pega"><ResumenDeclaracion {d} {n} /></div>{/if}
+	{#if ancha && n}<div class="pg-side pega"><ResumenDeclaracion {d} {n} alIr={irA} /></div>{/if}
 </div>

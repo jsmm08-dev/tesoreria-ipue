@@ -6,12 +6,13 @@
 	import { toast } from '../../comun/ui.svelte.js';
 	import { TIPOS } from '../catalogo.js';
 	import { envios } from '../envios.svelte.js';
-	import { comprobar, lineasDe, totalDesglose } from '../reglas.js';
+	import { comprobar, lineasPorAmbito, totalDesglose } from '../reglas.js';
 
 	let { d = $bindable(), alVolver, alEnviar } = $props();
 	let enviando = $state(false), error = $state(''), area = $state();
 	const R = $derived(comprobar(d, sesion.c, CONF)), inc = $derived(R.filter((r) => r.k === 'no'));
 	const titulo = $derived(d.m === 'ef' ? 'Ingreso en cajero · ' + TIPOS[d.t].n : d.m === 'tpv' ? 'TPV · ' + (d.tpv === 'otro' ? d.tpvOtro : d.tpv) : 'Bizum');
+	const ambitos = $derived(lineasPorAmbito(d));
 	const conImporte = (lista) => lista.filter((o) => num(o.imp)).map((o) => ({ desc: o.desc, imp: num(o.imp) }));
 
 	function enviar() {
@@ -54,7 +55,8 @@
 </section>
 <div class="recibo">
 	<h3>{titulo}</h3>
-	{#each lineasDe(d) as l, i (i)}<div class="rl"><span>{l[0]}</span><span>{eur(l[1])}</span></div>{/each}
+	{#each ambitos.nac as l, i (i)}<div class="rl"><span>{l[0]}</span><span>{eur(l[1])}</span></div>{/each}
+	{#if ambitos.dis.length}<div class="rl rl-dis"><span>Lo distrital</span></div>{#each ambitos.dis as l, i (i)}<div class="rl"><span>{l[0]}</span><span>{eur(l[1])}</span></div>{/each}{/if}
 	<div class="rl tot"><span>Total</span><span>{eur(totalDesglose(d))}</span></div>
 </div>
 {#if inc.length}

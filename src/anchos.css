@@ -239,6 +239,10 @@ button.kpi:hover{transform:translateY(-1px)}
 .pasos-v li.hecho b{background:var(--ok-soft);color:var(--ok)}
 .pasos-v li.ahora{color:var(--navy);font-weight:600}
 .pasos-v li.ahora b{background:var(--grad-btn);color:#fff}
+.pasos-v button{display:flex;align-items:center;gap:10px;width:100%;padding:0;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:8px}
+.pasos-v button:hover span{color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+.pasos-v button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.pasos-nota{margin:8px 0 0;font-size:13px}
 
 /* ── Ajustes de componentes cuando hay sitio ── */
 @container pag (min-width:680px){

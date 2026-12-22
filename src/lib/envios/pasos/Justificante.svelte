@@ -1,14 +1,17 @@
-<!-- Paso 3: la foto del justificante. Se sube y se lee: en el propio móvil (lectura B) y, si el servicio lo tiene activo, en el servidor (lectura A). -->
+<!-- Paso 3: la foto del justificante. Se sube y se lee en el servidor (lectura A, con Claude) si el servicio lo tiene activo. La lectura en el
+     propio móvil (lectura B) es la de reserva: solo se hace si el servidor no la tiene o no saca el importe, porque es lenta y se equivoca más.
+     Una fecha leída que no cuadra con la del ingreso (a más de 31 días, o futura) no se pone: se deja la del ingreso. -->
 <script>
 	import { CONF, cred, llamar } from '../../comun/api.js';
 	import { eur, fechaTxt } from '../../comun/formato.js';
 	import { sesion } from '../../comun/sesion.svelte.js';
 	import { toast } from '../../comun/ui.svelte.js';
 	import { base64, leerEnMovil, reducir } from '../lector.js';
-	import { conceptoEsperado } from '../reglas.js';
+	import { conceptoEsperado, fechaVerosimil } from '../reglas.js';
 
 	let { d = $bindable(), alVolver, alSeguir } = $props();
 	const puedeSeguir = $derived(d.archivos.some((a) => a.id) && !!d.leido && !d.leyendo);
+	const fechaLejos = $derived(!!d.leido && !!d.leido.fecha && !fechaVerosimil(d.leido.fecha, d.fecha));
 
 	function elegir(ev) {
 		const f = ev.currentTarget.files[0];
@@ -34,20 +37,26 @@
 	function leer(a) {
 		d.leido = { imp: '', fecha: d.fecha, conc: '' };
 		d.leyendo = true;
+		d.lecA = d.lecB = null;
 		const blob = a.blob;
-		const enMovil = CONF.lecturaB && blob && /^image\//.test(blob.type) ? leerEnMovil(blob) : Promise.resolve(null);
-		const enServidor = CONF.lecturaA ? llamar('leerJustificante', { ...cred(), envio: d.envio, archivo: a.id, metodo: d.m }).catch(() => null) : Promise.resolve(null);
-		Promise.all([enServidor, enMovil]).then(([x, B]) => {
-			const A = x && x.disponible ? x : null, fuente = A && A.importe != null ? A : B || {};
-			d.lecA = A;
-			d.lecB = B;
-			d.leyendo = false;
-			d.leido = {
-				imp: fuente.importe != null ? String(fuente.importe).replace('.', ',') : '',
-				fecha: fuente.fecha ? fuente.fecha + 'T' + (fuente.hora || d.fecha.slice(11, 16) || '12:00') : d.fecha,
-				conc: fuente.concepto || ''
-			};
-		});
+		const enMovil = () => (CONF.lecturaB && blob && /^image\//.test(blob.type) ? leerEnMovil(blob) : Promise.resolve(null));
+		const enServidor = CONF.lecturaA
+			? llamar('leerJustificante', { ...cred(), envio: d.envio, archivo: a.id, metodo: d.m }).then((x) => (x && x.disponible ? x : null), () => null)
+			: Promise.resolve(null);
+		enServidor
+			.then((A) => (A && A.importe != null ? [A, null] : enMovil().then((B) => [A, B])))
+			.then(([A, B]) => {
+				d.lecA = A;
+				d.lecB = B;
+				d.leyendo = false;
+				const fuente = A && A.importe != null ? A : B && B.importe ? B : A || B || {};
+				const fecha = fuente.fecha && fechaVerosimil(fuente.fecha, d.fecha) ? fuente.fecha + 'T' + (fuente.hora || d.fecha.slice(11, 16) || '12:00') : d.fecha;
+				d.leido = {
+					imp: fuente.importe ? String(fuente.importe).replace('.', ',') : '',
+					fecha,
+					conc: (A && A.concepto) || (B && B.concepto) || ''
+				};
+			});
 	}
 	function quitar(i) {
 		d.archivos.splice(i, 1);
@@ -90,7 +99,10 @@
 			{/if}
 			<div class="grid2">
 				<div><label class="lbl" for="li">Importe del justificante</label><input class="in" id="li" inputmode="decimal" bind:value={d.leido.imp} placeholder="0,00" /></div>
-				<div><label class="lbl" for="lf">Fecha y hora</label><input class="in" id="lf" type="datetime-local" bind:value={d.leido.fecha} /></div>
+				<div>
+					<label class="lbl" for="lf">Fecha y hora</label><input class="in" id="lf" type="datetime-local" bind:value={d.leido.fecha} />
+					{#if fechaLejos}<p class="nota" id="flejos" style="color:var(--warn);margin:6px 0 0">Esta fecha está muy lejos de la del ingreso ({fechaTxt(d.fecha)}). Compruébala.</p>{/if}
+				</div>
 			</div>
 			{#if d.m === 'ef'}
 				<div><label class="lbl" for="lc">Concepto impreso en el recibo</label><input class="in" id="lc" bind:value={d.leido.conc} placeholder={conceptoEsperado(d.t, sesion.c)} /></div>

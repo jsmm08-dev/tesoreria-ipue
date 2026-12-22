@@ -58,3 +58,40 @@ test('mis envíos: estado, método y filtros', () => {
 	const r = R.rango('mes', new Date('2026-12-04T12:00'));
 	assert.equal(r.g, 'dia'); assert.equal(R.enRango(e, r.a, r.b), true); assert.equal(R.periodos(new Date('2026-12-04'))[1][1], 'Noviembre');
 });
+
+test('fecha leída: verosímil si está a 31 días o menos de la del ingreso y no es futura', () => {
+	const ahora = new Date('2026-12-22T12:00');
+	assert.equal(R.fechaVerosimil('2026-12-20', '2026-12-22T11:46', ahora), true);
+	assert.equal(R.fechaVerosimil('2021-10-10T22:27', '2026-12-22T11:46', ahora), false);
+	assert.equal(R.fechaVerosimil('2026-12-25', '2026-12-22T11:46', ahora), false);
+	assert.equal(R.fechaVerosimil('no es fecha', '2026-12-22T11:46', ahora), false);
+	const d = decl({ m: 'ef', t: 'gen', fecha: '2026-12-22T11:46', lin: { OM: '180' }, leido: { imp: '180', fecha: '2021-10-10T22:27', conc: 'DONATIVOS I137' } });
+	const r = R.comprobar(d, c, conf, ahora);
+	assert.ok(r.some((x) => x.k === 'av' && /no cuadra con la del ingreso/.test(x.t)));
+	assert.equal(r[r.length - 1].fuera, undefined, 'la fecha de 2021 no la deja fuera de plazo');
+});
+
+test('catálogo: tasas, honorarios, «Suministros y tasas», TPV y Bizum completos y grupos', async () => {
+	const K = await import('./catalogo.js');
+	assert.ok(K.TIPOS.gen.nac.includes('TI') && K.TIPOS.gen.nac.includes('HO'));
+	assert.deepEqual(K.TIPOS.sum.nac, ['SU', 'TI', 'HO']);
+	assert.equal(K.TIPOS.sum.n, 'Suministros y tasas');
+	for (const t of ['tpv', 'biz']) {
+		const T = K.TIPOS[t];
+		for (const k of K.TIPOS.gen.nac.filter((k) => k !== 'DP').concat(['AL', 'DI'])) assert.ok(T.nac.includes(k), t + ' admite ' + k);
+		assert.ok(!T.nac.includes('DP'), t + ' sin deudas personales');
+		assert.deepEqual(T.dis, ['PDM', 'VP', 'CF']);
+	}
+	const todos = K.GRUPOS.flatMap((g) => g.ks);
+	assert.equal(new Set(todos).size, todos.length, 'ningún concepto en dos grupos');
+	for (const t of Object.keys(K.TIPOS)) for (const k of K.TIPOS[t].nac) assert.ok(todos.includes(k), k + ' tiene grupo');
+	assert.equal(K.grupoDe('TI'), 'adm'); assert.equal(K.grupoDe('RC'), 'seg'); assert.equal(K.grupoDe('ZZ'), 'otr');
+	for (const k of Object.keys(K.C)) assert.ok(K.C[k], k + ' tiene nombre');
+});
+
+test('resumen: lo nacional y lo distrital, por separado', () => {
+	const d = decl({ m: 'tpv', t: 'tpv', lin: { OM: '10', PDM: '5', FE: '2' }, otros: [{ desc: 'Campaña', imp: '1' }], otrosD: [{ desc: 'Campamento', imp: '3' }] });
+	const a = R.lineasPorAmbito(d);
+	assert.deepEqual(a.nac.map((l) => l[0]), ['Ofrenda Misionera', 'Ferede', 'Otros: Campaña']);
+	assert.deepEqual(a.dis, [['P.D.M.', 5], ['Otros distritales: Campamento', 3]]);
+});

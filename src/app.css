@@ -240,6 +240,30 @@ a.lnk{text-decoration:none;padding:0}.lnk:hover{text-decoration:underline}
 .linea label{font-size:16px}.linea .in{min-height:44px;text-align:right;font-variant-numeric:tabular-nums;padding:8px 16px}
 .otro{display:grid;grid-template-columns:1fr 116px 44px;gap:8px;padding:6px 0}
 .otro .in{min-height:44px;padding:8px 14px}
+/* Desglose por grupos (22-12-2026): cada grupo de lo nacional con su color; lo distrital, en un recuadro aparte. */
+.desg{padding-top:18px}
+.dcab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--line2)}
+.dcab h2{margin:0}.dcab .nota{margin:2px 0 0}.dcab>b{font-size:18px;font-variant-numeric:tabular-nums;color:var(--navy)}
+.grupo{--g:var(--brand);--g-soft:var(--soft);border-left:4px solid var(--g);padding:0 0 2px 14px;margin-top:16px}
+.gcab{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 2px -14px;padding:5px 2px 5px 14px;background:linear-gradient(90deg,var(--g-soft),transparent 85%);
+	font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g)}
+.gcab b{font-size:14px;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+.grupo .linea .in:focus{border-color:var(--g)}
+.g-ofr{--g:light-dark(#0e57b5,#4ea4ee);--g-soft:light-dark(#e6f0fb,#152640)}
+.g-adm{--g:light-dark(#00776d,#2fc4b2);--g-soft:light-dark(#e0f5f2,#0f2b2a)}
+.g-seg{--g:light-dark(#6a46c2,#a991f2);--g-soft:light-dark(#efeafb,#211a38)}
+.g-aho{--g:light-dark(#0b7f59,#2dd4a4);--g-soft:light-dark(#e2f5ec,#0f2e27)}
+.g-deu{--g:light-dark(#9a5600,#f0b955);--g-soft:light-dark(#fdf1dc,#2e240f)}
+.g-die{--g:light-dark(#a3245c,#f07aa8);--g-soft:light-dark(#fbe8f0,#33162a)}
+.g-otr{--g:light-dark(#53627c,#9aabc4);--g-soft:light-dark(#eef1f6,#1a2436)}
+.card.distrital{border:2px solid light-dark(#e9b27a,#7a4a1c);background:light-dark(#fffaf4,#17171a)}
+.distrital .dcab{border-bottom-color:light-dark(#f1d3b3,#4a3420)}.distrital .dcab h2{color:light-dark(#9c4510,#fb9a4b)}
+.g-dis{--g:light-dark(#b4530f,#fb9a4b);--g-soft:light-dark(#fdeee0,#2e1f12);margin-top:12px}
+.rl.rl-dis{margin-top:6px;padding-top:6px;border-top:1px dashed light-dark(#e9b27a,#7a4a1c);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:light-dark(#9c4510,#fb9a4b)}
+/* Pasos que se pueden pulsar para volver */
+.pasos button{flex:1;padding:8px 0;margin:-8px 0;background:none;border:0;cursor:pointer}.pasos button i{display:block;height:6px;border-radius:3px;background:light-dark(#d8e8fb,#1d3252)}.pasos button i.on{background:var(--grad-btn)}
+.pasos button:disabled{cursor:default}.pasos button:not(:disabled):hover i{filter:brightness(1.1)}
+.pasos button:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
 .x{min-height:44px;border:0;border-radius:50%;background:var(--bad-soft);color:var(--bad)}
 .recibo{background:var(--paper);border-radius:14px;padding:20px 18px;position:relative;box-shadow:var(--sh);font-variant-numeric:tabular-nums}
 .recibo::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:radial-gradient(circle at 6px 0,transparent 6px,var(--paper) 6.5px) 0 0/12px 8px}

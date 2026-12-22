@@ -13,16 +13,24 @@
 	const concepto = $derived(d.t && c ? conceptoEsperado(d.t, c) : '');
 	const METODOS = [['ef', 'Ingreso en cajero', 'Efectivo ingresado en el banco'], ['tpv', 'TPV (datáfono)', 'Totales del día de tu datáfono'], ['biz', 'Bizum', 'Bizum recibidos en la cuenta nacional']];
 
-	function metodo(m) {
-		d.m = m;
-		d.t = m === 'ef' ? (TIPOS_CAJERO.includes(d.t) ? d.t : 'gen') : m;
+	// Volver a pulsar lo que ya está elegido no borra nada: el desglose solo se vacía si se cambia de método o de tipo.
+	// Cambiar de método o de tipo vacía el desglose entero, también los «otros conceptos»: lo de un tipo puede no valer en otro.
+	function vaciar() {
 		d.lin = {};
+		d.otros = [];
+		d.otrosD = [];
 		d.mixto = false;
 	}
+	function metodo(m) {
+		if (d.m === m) return;
+		d.m = m;
+		d.t = m === 'ef' ? (TIPOS_CAJERO.includes(d.t) ? d.t : 'gen') : m;
+		vaciar();
+	}
 	function tipo(t) {
+		if (d.t === t) return;
 		d.t = t;
-		d.lin = {};
-		d.mixto = false;
+		vaciar();
 	}
 	function seguir() {
 		if (!d.fecha) return toast('Indica la fecha');
@@ -57,7 +65,9 @@
 		{#if TIPOS[d.t].solo}
 			<p class="regla"><b>{TIPOS[d.t].n} va siempre solo.</b> No lo juntes con ofrendas ni con otros conceptos en el mismo ingreso.</p>
 		{:else if d.t === 'gen'}
-			<p class="regla">Puedes juntar ofrendas, suministros y deudas personales. <b>Alquiler y diezmos van siempre en ingresos aparte.</b></p>
+			<p class="regla">Puedes juntar ofrendas, gastos administrativos, seguros, ahorro, deudas y lo distrital. <b>Alquiler y diezmos van siempre en ingresos aparte.</b></p>
+		{:else if d.t === 'sum'}
+			<p class="regla">Suministros, tasas e impuestos y honorarios profesionales, en un ingreso aparte con este concepto.</p>
 		{/if}
 		<div class="grid2" style="margin-top:6px">
 			<div><label class="lbl" for="fe">Fecha y hora del ingreso</label><input class="in" type="datetime-local" id="fe" bind:value={d.fecha} /></div>
@@ -82,7 +92,7 @@
 		{/if}
 		<p class="nota">
 			{datafonos.length > 1 ? 'Tu congregación tiene ' + datafonos.length + ' datáfonos: haz un envío por cada uno.' : datafonos.length ? 'Datáfono registrado para tu congregación.' : 'No hay datáfono registrado: elige «Otro…» y escribe su número.'}
-			Puedes mezclar conceptos, pero <b>las deudas personales nunca van por TPV</b>.
+			Puedes mezclar todos los conceptos, también los distritales, pero <b>las deudas personales nunca van por TPV</b>.
 		</p>
 	{:else if d.m === 'biz'}
 		<div><label class="lbl" for="fe">Fecha de los Bizum</label><input class="in" type="datetime-local" id="fe" bind:value={d.fecha} /></div>
@@ -101,7 +111,7 @@
 			<p class="rl tot"><span>Total Bizum</span><span>{eur(d.biz.reduce((s, b) => s + num(b.imp), 0))}</span></p>
 		</div>
 		<button class="btn" id="mas" onclick={() => d.biz.push({ n: '', dni: '', imp: '' })}>Añadir otro Bizum</button>
-		<p class="nota">Puedes mezclar conceptos, pero las deudas personales no van por Bizum.</p>
+		<p class="nota">Puedes mezclar todos los conceptos, también los distritales, pero las deudas personales no van por Bizum.</p>
 	{/if}
 </div>
 <div class="bar">
